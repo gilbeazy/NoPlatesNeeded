@@ -1,3 +1,3 @@
-# Food Fight!
+# No Plates Needed?!
 
-[Play Food Fight!](https://gilbeazy.github.io/NoPlatesNeeded/)
+[Play No Plates Needed?!](https://gilbeazy.github.io/NoPlatesNeeded/)
