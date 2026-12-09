@@ -865,6 +865,15 @@ body main:has(#view-packs:not(.hidden)){padding:0}
 .kitchen-cutout-maitre_michelle{background-image:url(./assets/57a7427f52bae30b6e668a443620cb80334e9f6d8f22302c6bcbbcab82343bba.webp)}
 .kitchen-cutout-master_lokum{background-image:url(./assets/304ec9b9cdd6dbcdf05d4cb56030cc549d45e7f48d799b467af6413c99fff5e6.webp)}
 .kitchen-cutout-nacha_fuego{background-image:url(./assets/b447fa064485428e720273c8b21389dbd28d5a74a00e3e2e2ff3be1864d98b28.webp)}
+
+/* Portrait tablets can use the full width while desktop keeps its game column. */
+@media (orientation: portrait) and (min-width: 600px) {
+  :root { --frame: 100%; }
+  html body > main[class] {
+    width: var(--frame);
+    max-width: none;
+  }
+}
 </style><style>
 html body>main[class]{height:calc(100dvh - var(--hud) - var(--dock));min-height:0;flex:none;overflow:hidden}
 html body:has(#view-kitchen:not(.hidden)) main{height:calc(100dvh - var(--dock))}
@@ -3480,6 +3489,16 @@ main #view-battle .replay-actions,main #view-battle .replay-readout,main #view-b
 #defeat-tip{border-left:4px solid #aa4936;background:#ffe4c5;font-size:14px;padding:8px 10px;margin-top:9px;border-radius:4px 9px 9px 4px}
 #defeat-tip b{display:block;font:700 17px var(--diner-display);text-transform:uppercase;color:#893324}
 #result-modal #report-review{flex:1.2}
+#offline-offer{
+  position:relative;margin:7px auto 0;max-width:540px;padding:9px 38px 3px 12px;
+  background:#edf6e9;color:#233f34;border:1px solid #9aba98;border-radius:10px;
+  text-align:left;font:600 13px/1.35 var(--diner-text)
+}
+#offline-offer strong{font-weight:900}
+#offline-offer button{color:#185844;font-weight:800;min-height:36px}
+#offline-offer .offline-settings{display:block;text-decoration:underline;text-underline-offset:3px}
+#offline-offer .offline-dismiss{position:absolute;right:0;top:0;width:38px;font-size:22px}
+#offline-offer button:focus-visible,#settings-modal #offline-save:focus{outline:2px solid #185844;outline-offset:2px;border-radius:5px}
 .outcome-sparks{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .outcome-sparks i{position:absolute;width:5px;height:9px;background:#ffda75;opacity:0;animation:order-confetti 1.5s ease-in both}
 [data-outcome=loss] .outcome-sparks i{bottom:0;width:3px;height:3px;border-radius:50%;background:#ff9e51;box-shadow:0 0 5px #ff8646;animation:order-ember 1.6s ease-out both}
@@ -3592,7 +3611,7 @@ main #view-battle .replay-actions,main #view-battle .replay-readout,main #view-b
     <!-- ===================================================================== -->
     <p role="status" id="recovery17"></p><section id="view-kitchen" aria-label="Kitchen headquarters">
       <div class="kitchen-diner" aria-hidden="true">
-        <video id="kitchen-film" muted playsinline loop preload="none" data-src="./assets/cc97e404e1a68dff15277161f5fe741efec4736cad16b8d23fffd52fae71c9e4.mp4" data-bram-src="./assets/c3a94ac1c41fcaa0fc66a2e3e4e0150f56d6f5a547384013581989bf5f7ce282.mp4" data-enzo-src="./assets/868cace84a08b857f07367ab60b93ef36fd6eefbfb302acb04422302dfbda53e.mp4" data-kenji-src="./assets/b11c695c6f7745c1f6b946a33571090e49dc842babafa1c15c83cb78a5323f73.mp4" data-lokum-src="./assets/560432928daceb86475338788f2b578aa4813cb5c000a739880184d6d44dcd21.mp4" data-mei-src="./assets/99773419e84664fbb0252dc0c07e25558a26bf3f5dc511a041f1742e2f5fad51.mp4" data-nacha-src="./assets/3d413d749eaf8cd45092921b0ed3f92916132386d26917e24465c2cfab0060f8.mp4" data-priya-src="./assets/24108cb82e35d26cf2ae3e79becbc888dcca75df2d0baf5764b6b052ff36180b.mp4" data-smokehouse-src="./assets/30d1e82481aabc54dcaf760087ec414f940916b2a90fcfda6c0a12eeadcbe0e1.mp4" data-michelle-src="./assets/6bf43dec037be034ccadb13e37c8634364a8c6020d5c50b096bf29c187eebe8d.mp4"></video>
+        <video id="kitchen-film" muted playsinline loop preload="none" data-src="./assets/cc97e404e1a68dff15277161f5fe741efec4736cad16b8d23fffd52fae71c9e4.mp4" data-bram-src="./assets/3cc671f28407acc2e9dfb629a67b65e32ff1d5bb070268a3736e3b310f0c47b4.mp4" data-enzo-src="./assets/d421ee63f289a6d581004de46adc552e0f4deaa060687e5fa5c0d807b6bb5118.mp4" data-kenji-src="./assets/b06a113cc36d47096669fccdc92248e2a680d285a0bdf5245f27ce74fe60f004.mp4" data-lokum-src="./assets/153819771ebb7e122e7a964212d6d8b144d25b0bd79ab347effb118619721ffb.mp4" data-mei-src="./assets/99773419e84664fbb0252dc0c07e25558a26bf3f5dc511a041f1742e2f5fad51.mp4" data-nacha-src="./assets/7ac405782c8b7805b1df2922a8697f5b33c43109008b38e18f505860e8ae1a0b.mp4" data-priya-src="./assets/df8dcded827f8e9f76a45e0b48adce12e95e94229dbd6fae9a162d08c541f195.mp4" data-smokehouse-src="./assets/6224a740423bf3c46efa2091c058f269852825a6c3a2e5048ee90861f35f884c.mp4" data-michelle-src="./assets/62c76ecf914c6289e321646195c65aecf9a055404945bab4e49b75d0c6e2f239.mp4"></video>
         <audio id="mei-kitchen-music" loop preload="none" data-src="./assets/30ebf310c6778989600fd940ba28548366891f2528d11788ac3504ab63e520c1.mp3"></audio>
       </div>
       <img id="kitchen-wordmark" src="./assets/52ad12b634268ae282c0011e85317b507b71e5886a23bb1549b497043cd4555f.webp" alt="No Plates Needed?!">
@@ -3897,12 +3916,12 @@ main #view-battle .replay-actions,main #view-battle .replay-readout,main #view-b
             <input type="text" id="quick-restore-input" aria-label="Save code" placeholder="Paste a save code" spellcheck="false" autocomplete="off" autocapitalize="off">
             <button onclick="applyQuickModalSave()">Restore</button>
           </div>
-          <button class="pick" onclick="backupCode17()">Show original FF1 backup</button><button id="undo17" class="pick" onclick="rollback17()">Undo last import</button><div id="quick-restore-status" role="status" class="hidden"></div>
+          <button class="pick" onclick="backupCode17()">Show original FF1 backup</button><button class="pick" onclick="showUpgradeCode17('current')">Show pre-update save</button><button class="pick" onclick="showUpgradeCode17('previous')">Show earlier pre-update save</button><button id="undo17" class="pick" onclick="rollback17()">Undo last import</button><div id="quick-restore-status" role="status" class="hidden"></div>
           <div hidden style="margin-top:12px"><label><input type="checkbox" id="mock-telemetry-consent"> Share gameplay statistics</label><p>Sharing gameplay statistics helps the developer improve game balance, fix bugs and deliver a better game experience. Thanks for playing No Plates Needed?!</p><p>With your permission, our relay sends squad choices, battle results, browser family, loading-time ranges and error codes to PostHog US. A random visit ID lasts for this page.</p></div>
         </section>
         
-        <div><button type="button" id="offline-save" disabled>Download for offline play (71.6 MB)</button><small id="offline-status" role="status"></small></div><footer class="settings-foot">
-          <div><strong>No Plates Needed?!</strong> <span id="settings-version-badge">v1.00.039</span></div>
+        <div><button type="button" id="offline-save" data-size="52.9 MB" disabled>Download for offline play (52.9 MB)</button><small id="offline-status" role="status"></small></div><footer class="settings-foot">
+          <div><strong>No Plates Needed?!</strong> <span id="settings-version-badge">v1.00.040</span></div>
           <button onclick="resetSaveData()">Hard Reset Game</button>
           <small>© 2026 A game by Gilbeazy. All rights reserved.</small>
         </footer>
@@ -4982,7 +5001,7 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
       document.addEventListener('visibilitychange', refresh);
       return id => { stage = venues[id - 1] || venues[0]; elapsed = 0; refresh(); };
     })();
-    const APP_VERSION = '1.00.039';
+    const APP_VERSION = '1.00.040';
     const SAVE_STORAGE_KEY = 'foodfight_save_v1';
     const NPN_SAVE_KEY = 'npn_roster_v2';
 
@@ -5036,15 +5055,17 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
 
     State.guideSeen = false;
 
+    // Only playable IDs enter State and economy calculations. Retain the rest for export.
+    let saveExtras = {}, unavailableHeroes = {}, unavailableChef = null, unavailableSlots = [];
     function serializeGameState() {
       return JSON.stringify({
-        economy17:typeof econ==="undefined"?undefined:econ, rosterVersion: 2, archive: State.archive,
+        ...saveExtras, economy17:typeof econ==="undefined"?undefined:econ, rosterVersion: typeof econ === "undefined" ? 2 : 3, archive: State.archive,
         guideSeen: State.guideSeen,
         spatulas: State.spatulas,
         recipeBooks: State.recipeBooks,
-        selectedChefId: State.selectedChefId,
-        collection: State.collection,
-        squad: State.squad,
+        selectedChefId: unavailableChef ?? State.selectedChefId,
+        collection: {...unavailableHeroes, ...State.collection},
+        squad: State.squad.map((id,i) => id ?? unavailableSlots[i] ?? null),
         selectedStageId: State.selectedStageId,
         autoChef: State.autoChef,
         quests: State.quests
@@ -5066,7 +5087,7 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
     }
 
     function loadFromIndexedDB() {
-      return new Promise((resolve) => {
+      return new Promise((resolve,reject) => {
         try {
           if (!window.indexedDB) return resolve(null);
           const req = indexedDB.open('FoodFightDB', 1);
@@ -5079,11 +5100,11 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
             const tx = db.transaction('saves', 'readonly');
             const getReq = tx.objectStore('saves').get(SAVE_STORAGE_KEY);
             getReq.onsuccess = () => {db.close();resolve(getReq.result || null);};
-            getReq.onerror = () => resolve(null);
+            getReq.onerror = () => reject(getReq.error);
           };
-          req.onerror = () => resolve(null);
+          req.onerror = () => reject(req.error);
         } catch (e) {
-          resolve(null);
+          reject(e);
         }
       });
     }
@@ -5108,7 +5129,7 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
 
     function readRawSaveData() {
       for (const raw of storedSaveCandidates()) {
-        try { if (JSON.parse(raw)?.collection) return raw; } catch {}
+        return raw; // Invalid or future data must not be mistaken for a fresh install.
       }
       return null;
     }
@@ -5130,15 +5151,16 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
         const raw = overrideRaw;
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (!parsed || (parsed.rosterVersion !== undefined && parsed.rosterVersion !== 2)) return false;
+        if (!parsed || (parsed.rosterVersion !== undefined && ![2,3].includes(parsed.rosterVersion))) return false;
         const legacy = parsed.rosterVersion === undefined;
         const retiredChef = id => archivedIds.get(id) === 'chef';
         const retiredHero = id => archivedIds.get(id) === 'kitchen_hero';
         parsed.selectedChefId = currentCharacterId(parsed.selectedChefId);
         if (Array.isArray(parsed.squad)) parsed.squad = parsed.squad.map(currentCharacterId);
+        const safeId = id => typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id) && !Object.hasOwn(Object.prototype,id);
         const count = value => Number.isSafeInteger(value) && value >= 0;
         if (!parsed || !count(parsed.spatulas) || !count(parsed.recipeBooks) ||
-            (!CHEFS.some(c => c.id === parsed.selectedChefId) && !(legacy && retiredChef(parsed.selectedChefId))) ||
+            !safeId(parsed.selectedChefId) ||
             !STAGES.some(stage => stage.id === parsed.selectedStageId) ||
             !parsed.collection || typeof parsed.collection !== 'object' ||
             Array.isArray(parsed.collection) || !Array.isArray(parsed.squad) ||
@@ -5147,19 +5169,17 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
 
         const collection = createDefaultCollection();
         const seen = new Set();
-        const retired = {};
+        const retired = {}, unavailable = {};
         const validEntry = e => e && typeof e.unlocked === 'boolean' &&
           count(e.level) && e.level >= 1 && count(e.shards) && count(e.stars) && e.stars >= 1 && e.stars <= 5;
-        const archiveId = id => typeof id === 'string' && /^[a-z][a-z0-9_]*$/.test(id) &&
-          !Object.hasOwn(Object.prototype,id) && !CHEFS.some(c=>c.id===id) && !retiredChef(id);
+        const heroId = id => safeId(id) && !CHEFS.some(c=>c.id===id) && !retiredChef(id);
         for (const [savedId, entry] of Object.entries(parsed.collection)) {
           const id = currentCharacterId(savedId);
-          if (seen.has(id) || !validEntry(entry)) return false;
+          if (!heroId(id) || seen.has(id) || !validEntry(entry)) return false;
           seen.add(id);
-          const unknown = !Object.hasOwn(collection,id);
-          if (unknown && !(legacy ? retiredHero(id) : parsed.economy17?.version===17 && archiveId(id))) return false;
-          const target = unknown ? retired : collection;
-          target[id] = {unlocked:entry.unlocked, level:entry.level, stars:entry.stars, shards:entry.shards};
+          const target = Object.hasOwn(collection,id) ? collection :
+            legacy && retiredHero(id) ? retired : unavailable;
+          target[id] = {...entry};
         }
         const deployed = parsed.squad.filter(id => id !== null);
         if (new Set(deployed).size !== deployed.length) return false;
@@ -5171,41 +5191,49 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
           for (const id of deployed) {
             if (formerStarters.has(id) && !retired[id])
               retired[id] = {unlocked:true, level:1, stars:1, shards:0};
-            if (!(retiredHero(id) ? retired[id]?.unlocked : Object.hasOwn(collection,id) && collection[id].unlocked))
+            if (!unavailable[id]?.unlocked && !(retiredHero(id) ? retired[id]?.unlocked : Object.hasOwn(collection,id) && collection[id].unlocked))
               return false;
           }
+          if (archive !== null) return false; // Ambiguous legacy overlay. Keep the original.
           archive = {collection:retired, selectedChefId:parsed.selectedChefId, squad:[...parsed.squad]};
-          if (retiredChef(parsed.selectedChefId)) parsed.selectedChefId = starterState.selectedChefId;
           for (const id of starterIds) collection[id].unlocked = true;
           const replacements = starterIds.filter(id => !deployed.includes(id));
           parsed.squad = parsed.squad.map(id => retiredHero(id) ? replacements.shift() : id);
         } else {
           if (archive && (Array.isArray(archive) || !archive.collection || Array.isArray(archive.collection) ||
               typeof archive.collection !== 'object')) return false;
-          if (Object.keys(retired).length) {
-            archive ??= {collection:{}, selectedChefId:parsed.selectedChefId, squad:[...parsed.squad]};
-            Object.assign(archive.collection,retired);
-            for (const id of deployed) {
-              if (Object.hasOwn(retired,id) && !retired[id].unlocked) return false;
+        }
+        if (archive) {
+          if (!Array.isArray(archive.squad) || archive.squad.length !== 5 || !safeId(archive.selectedChefId) ||
+              Object.entries(archive.collection).some(([id,e]) => !heroId(id) || !validEntry(e) || e.level>1000000 || e.shards>Number.MAX_SAFE_INTEGER-1000) ||
+              archive.squad.some(id => id !== null && !heroId(id))) return false;
+          // Older writers may have created a fresh default alongside the stranded record.
+          // Never merge two independently progressed records or guess a spent balance.
+          const defaults = createDefaultCollection();
+          for (const [id,e] of Object.entries(archive.collection)) {
+            if (!Object.hasOwn(defaults,id)) continue;
+            const active = collection[id];
+            if (!seen.has(id) || (Object.keys(active).length === 4 &&
+                Object.entries(defaults[id]).every(([k,v])=>active[k]===v))) {
+              collection[id] = {...e};
+              delete archive.collection[id];
             }
-            parsed.squad = parsed.squad.map(id => Object.hasOwn(retired,id) ? null : id);
           }
         }
-        if (!legacy && archive) {
-          if (!Array.isArray(archive.squad) || archive.squad.length !== 5 ||
-              (!CHEFS.some(c=>c.id===archive.selectedChefId) && !retiredChef(archive.selectedChefId)) ||
-              Object.entries(archive.collection).some(([id,e]) => !archiveId(id) || !validEntry(e) || e.level>1000000 || e.shards>Number.MAX_SAFE_INTEGER-1000) ||
-              archive.squad.some(id => id !== null && !Object.hasOwn(collection,id) && !archive.collection[id]?.unlocked)) return false;
-        }
+        const slots = parsed.squad.map(id => Object.hasOwn(unavailable,id) ? id : null);
+        if (slots.some(id => id && !unavailable[id].unlocked)) return false;
+        parsed.squad = parsed.squad.map((id,i) => slots[i] ? null : id);
         if (parsed.squad.some(id => id !== null && (!Object.hasOwn(collection,id) || !collection[id].unlocked))) return false;
 
-        const quests = createDefaultQuests();
+        let quests = createDefaultQuests();
         // A local clock rollback must keep the saved quest receipts.
         if (journal && !legacy) quests.dateKey = parsed.quests.dateKey;
         if (parsed.quests?.dateKey === quests.dateKey) {
+          quests = {...parsed.quests, ...quests};
           for (const key of ['wins', 'ults', 'packs']) {
             const entry = parsed.quests[key];
             if (!entry || !count(entry.progress) || typeof entry.claimed !== 'boolean') return false;
+            quests[key] = {...entry, ...quests[key]};
             quests[key].progress = Math.min(entry.progress, quests[key].target);
             quests[key].claimed = entry.claimed;
           }
@@ -5216,10 +5244,16 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
             if (!localStorage.getItem(key)) localStorage.setItem(key,raw);
           } catch {}
         }
+        const knownFields = ['economy17','rosterVersion','archive','guideSeen','spatulas','recipeBooks',
+          'selectedChefId','collection','squad','selectedStageId','autoChef','quests'];
+        saveExtras = Object.fromEntries(Object.entries(parsed).filter(([key])=>!knownFields.includes(key)));
+        unavailableHeroes = unavailable;
+        unavailableSlots = slots;
+        unavailableChef = CHEFS.some(c=>c.id===parsed.selectedChefId) ? null : parsed.selectedChefId;
         Object.assign(State, {
           archive, guideSeen: parsed.guideSeen === true,
           spatulas: parsed.spatulas, recipeBooks: parsed.recipeBooks, collection, quests,
-          selectedChefId: parsed.selectedChefId, selectedStageId: parsed.selectedStageId,
+          selectedChefId: unavailableChef ? (CHEFS.find(c=>c.id===starterState.selectedChefId) ?? CHEFS[0]).id : parsed.selectedChefId, selectedStageId: parsed.selectedStageId,
           squad: parsed.squad, autoChef: parsed.autoChef ?? true
         });
         return true;
@@ -5283,6 +5317,7 @@ function resetSaveData() {
         quests: createDefaultQuests(),
         guideSeen: false
       });
+      saveExtras={};unavailableHeroes={};unavailableChef=null;unavailableSlots=[];
       undo17=backup17=null;
       document.getElementById('undo17').disabled=true;
       restoreBattleSpeed();
@@ -5701,6 +5736,8 @@ function resetSaveData() {
       if (Battle.running || !CHEFS.some(c=>c.id===chefId)) return;
       SoundFX.play('tap');
       if (State.selectedChefId !== chefId) SoundFX.speakChef(chefId, 'select');
+      if(unavailableChef)document.getElementById('recovery17').textContent='';
+      unavailableChef = null;
       State.selectedChefId = chefId; try { telemetry.select(chefId, 'chef'); } catch {}
       saveGameState();
       renderSquadBuilder();
@@ -5823,6 +5860,7 @@ function resetSaveData() {
     function commitSlot(i,id) {
       if (JSON.stringify(State.squad)!==formationSnapshot || (id&&!State.collection[id]?.unlocked)) {selectSquadSlot(i);return;}
       if(id && !State.squad.includes(id)) SoundFX.heroEvent(id,'select');
+      unavailableSlots[i] = null;
       State.squad=proposedSquad(i,id); try { telemetry.select(id, 'hero'); } catch {}
       saveGameState();closeHeroModal();
       if(!document.getElementById('view-packs').classList.contains('hidden')) {closePackModal();switchTab('squad');}
@@ -5832,6 +5870,7 @@ function resetSaveData() {
 
     function clearSquad() {
       SoundFX.play('tap');
+      unavailableSlots = [];
       State.squad = [null, null, null, null, null];
       State.selectedSlot = 0;
       saveGameState();
@@ -6071,6 +6110,9 @@ function resetSaveData() {
       }
       if (confirm) {
         if (State.selectedChefId !== chef.id) SoundFX.speakChef(chef.id, 'select');
+        if(unavailableChef)document.getElementById('recovery17').textContent='';
+        unavailableChef = null;
+        unavailableSlots = [];
         State.selectedChefId = chef.id;
         State.squad = [...squad];
         saveGameState();
@@ -9566,6 +9608,7 @@ return {prepare,grantFactor,models,sustain,battle,team,skill,cast,turn,advance,p
       if (startBtn) startBtn.disabled = false;
 
       const stage = STAGES.find(s => s.id === Battle.stageId) || STAGES[0];
+      const firstWin = playerWon && !econ.old && econ.clears.length === 0;
       const firstMinaClear = stage.id === 2 && !econ.clears.includes(stage.id);
       econ.pendingStage=null;const [spatulaGain,bookGain]=settle17(stage,playerWon);
       incrementQuestProgress('ults',Battle.questCasts,false);
@@ -9637,6 +9680,7 @@ return {prepare,grantFactor,models,sustain,battle,team,skill,cast,turn,advance,p
         bonus.textContent = econ.mina.replace('Mina shards','Mina Ribbons');
         rewards.append(bonus);
       }
+      if (firstWin) rewards.dispatchEvent(new Event('first-win'));
 
       const squads = ['ally','enemy'].map(side => ({
         side, chef:CHEFS.find(c=>c.id===(side==='ally'?Battle.playerChefId:Battle.enemyChefId)).name,
@@ -10136,7 +10180,7 @@ function transaction17(write,reset=false){
    if(!write)return;
    // A restored database can also have the same revision and different bytes.
    if(!sameHead17(head.result,observed17)){conflict=true;tx.abort();return;}
-   try{if(reset)s.put({rev:revision17+1,...write},'previous');
+   try{if(reset){s.delete('upgrade-current');s.delete('upgrade-previous');s.put({rev:revision17+1,...write},'previous');}
    else if(lastGood17)s.put(lastGood17,'previous');
    s.put({rev:revision17+1,...write},'current');}catch{tx.abort();}
   };
@@ -10154,7 +10198,7 @@ function fail17(error){
  const modal=document.createElement('dialog');
  modal.setAttribute('aria-label','Save stopped');
  const message=document.createElement('p'),retry=document.createElement('button');
- message.textContent=error.message||'Storage unavailable. Reload to recover.';
+ message.textContent=(error.message||'Storage unavailable.')+' Close older tabs, reconnect and open the latest game. Keep this site’s data and any exported save codes.';
  retry.textContent='Reload saved progress';retry.onclick=()=>location.reload();
  modal.append(message,retry);modal.oncancel=e=>e.preventDefault();
  document.body.append(modal);modal.showModal();modal.id='storage-error';
@@ -10170,24 +10214,36 @@ function saveGameState({reset=false}={}){
 }
 async function boot17(){
  db17=await new Promise((resolve,reject)=>{
-  const r=indexedDB.open('npn-economy-v18',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('saves');
+  const r=indexedDB.open('npn-economy-v18',2);
+  let blocked=false;
+  r.onblocked=()=>{blocked=true;reject(Error('Close other game windows to finish updating save storage.'));};
+  r.onupgradeneeded=event=>{
+   if(blocked){r.transaction.abort();return;}
+   if(!event.oldVersion){r.result.createObjectStore('saves');return;}
+   const store=r.transaction.objectStore('saves');
+   for(const key of ['current','previous']){
+    const get=store.get(key);
+    get.onsuccess=()=>{if(get.result!==undefined)store.put(get.result,'upgrade-'+key);};
+   }
+  };
   r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result);
  });
  db17.onversionchange=()=>{db17.close();fail17(Error('Storage changed. Reload the game.'));};
  const [head,prior]=await transaction17();
  observed17=head;
- let recover=false,migrated=false;
+ let recover=false;
  function read(record){
+  if(record && Object.keys(record).some(k=>!['rev','body','hash'].includes(k)))throw Error('Unsupported journal format. Update the game.');
   const x=unseal17(record);
-  migrated=load17(x.raw,false,true);backup17=x.backup;undo17=x.undo;lastGood17=record;
+  if(Object.keys(x).some(k=>!['raw','undo','backup'].includes(k)))throw Error('Unsupported journal format. Update the game.');
+  load17(x.raw,false,true);backup17=x.backup;undo17=x.undo;lastGood17=record;
  }
- if(head||prior){
+ if(head!==undefined||prior!==undefined){
   const rev=head?.rev??prior?.rev;
   if(!Number.isSafeInteger(rev)||rev<1||rev>=Number.MAX_SAFE_INTEGER)throw Error('Invalid save revision. Keep your backup.');
   revision17=rev;
   try{read(head)}catch(err){
-   if(!prior||err.message==='Unsupported version'||err.message.startsWith('Check the device date'))throw err;
+   if(!prior||err.message!=='Damaged snapshot')throw err;
    read(prior);recover=true;
    econ.note='Recovered the previous verified save. Check your balance.';
   }
@@ -10205,8 +10261,9 @@ async function boot17(){
   recover=true;
  }
  ready17=true;
- if(!head||recover||migrated)await saveGameState();
+ if(!head||recover)await saveGameState();
  document.body.inert=false;
+ if(unavailableChef)document.getElementById('recovery17').textContent='Your selected Head Chef is unavailable in this build. A temporary Chef is active. Your selection is saved until you choose another Chef.';
  if(recover)document.getElementById('recovery17').textContent=econ.note;
 }
 
@@ -10309,10 +10366,11 @@ function valid17(e){
 }
 function load17(raw,legacy=false,journal=false){
  const x=JSON.parse(raw);
- if(!legacy&&x.economy17?.version!==17)throw Error('Unsupported version');
- if(!legacy&&(x.rosterVersion!==2||!x.quests||x.quests.dateKey!==x.economy17.day||!Array.isArray(x.squad)||!Object.keys(x.collection||{}).length))throw Error('Incomplete snapshot');
+ if(!legacy&&x.economy17?.version!==17)throw Error('Unsupported version. Update the game. Your save is unchanged.');
+ if(x.rosterVersion!==undefined&&![2,3].includes(x.rosterVersion))throw Error('Unsupported roster version. Update the game. Your save is unchanged.');
+ if(!legacy&&(x.rosterVersion===undefined||!x.quests||x.quests.dateKey!==x.economy17.day||!Array.isArray(x.squad)||!Object.keys(x.collection||{}).length))throw Error('Incomplete snapshot');
  if(!legacy&&!valid17(x.economy17))throw Error('Invalid ledger');
- if(x.economy16||legacy&&x.economy17)throw Error('Wrong format');
+ if(Object.keys(x).some(k=>/^economy\d+$/.test(k)&&k!=='economy17')||legacy&&(x.economy17||x.rosterVersion===3))throw Error('Wrong format');
  if(!Number.isSafeInteger(x.spatulas)||!Number.isSafeInteger(x.recipeBooks)||x.spatulas>Number.MAX_SAFE_INTEGER-1000||x.recipeBooks>Number.MAX_SAFE_INTEGER-1000)throw Error('Unsafe balance');
  if(x.quests){
   if(ordinal17(x.quests.dateKey)>ordinal17(getTodayKey())+(journal&&!legacy?86400000:0))throw Error('Check the device date before restoring.');
@@ -10328,8 +10386,7 @@ function load17(raw,legacy=false,journal=false){
  if(legacy){
   milestone17();gift17(true);
  }
- return !legacy && (Object.keys(x.collection).length!==HEROES.length ||
-   HEROES.some(h=>!Object.hasOwn(x.collection,h.id)));
+ // Defer normalization to the next ordinary save. Loading a roster is read-only.
 }
 function importReview17(before,raw,hasUndo){
  const local=JSON.parse(before),incoming=JSON.parse(raw);
@@ -10390,6 +10447,22 @@ function backupCode17(){
  if(!backup17)return;
  const el=document.getElementById('quick-restore-input');
  el.value='FF1_'+btoa(unescape(encodeURIComponent(backup17)));el.select();
+}
+
+async function showUpgradeCode17(key){
+ const status=document.getElementById('quick-restore-status');
+ status.classList.remove('hidden');
+ try{
+  const record=await new Promise((resolve,reject)=>{
+   const req=db17.transaction('saves').objectStore('saves').get('upgrade-'+key);
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  if(!record){status.textContent='No pre-update snapshot in this slot.';return;}
+  const raw=unseal17(record).raw;
+  const el=document.getElementById('quick-restore-input');
+  el.value='N17_'+btoa(unescape(encodeURIComponent(JSON.stringify(seal17(raw)))));el.select();
+  status.textContent='Pre-update save selected. Copy it before reviewing a restore.';
+ }catch{status.textContent='Could not read this pre-update snapshot. Try the other slot.';}
 }
 function promotionPlan(){
  const plan=[];
@@ -10893,7 +10966,7 @@ const Book=(()=>{
       if(view.key!=='advisor'||!pending||snapshot()!==pending.key||!pending.ids.every(own)){
         return show('advisor',view.arg);
       }
-      State.squad=pending.ids.slice();
+      unavailableSlots=[];State.squad=pending.ids.slice();
       State.selectedStageId=pending.stageId;
       pending=null;
       saveGameState();
@@ -11152,6 +11225,28 @@ const telemetry = (() => {
     status.textContent='Offline storage unavailable in this browser.';
   }
   if(!navigator.serviceWorker || !window.isSecureContext)return unavailable();
+  // The rewards container is replaced on every result. Never start a download here.
+  const rewards=document.getElementById('result-rewards');
+  rewards?.addEventListener('first-win',()=>{
+    if(button.disabled || button.hidden)return;
+    const card=document.createElement('aside');
+    card.id='offline-offer';
+    card.setAttribute('aria-label','Offline play');
+    card.innerHTML='<strong></strong> You can start playing without downloading everything.'+
+      '<button type="button" class="offline-settings" aria-controls="settings-modal">Open Settings <span aria-hidden="true">→</span></button>'+
+      '<button type="button" class="offline-dismiss" aria-label="Dismiss offline play reminder">×</button>';
+    card.querySelector('strong').textContent='Full offline download: about '+button.dataset.size+'.';
+    card.querySelector('.offline-settings').onclick=()=>{
+      openSettingsModal();
+      button.scrollIntoView({block:'center',behavior:'instant'});
+      button.focus({preventScroll:true});
+    };
+    card.querySelector('.offline-dismiss').onclick=()=>{
+      card.remove();
+      document.getElementById('report-continue').focus({preventScroll:true});
+    };
+    rewards.append(card);
+  });
   function message(worker,type,urls=[]){
     return new Promise((resolve,reject)=>{
       const channel=new MessageChannel();
@@ -11183,6 +11278,7 @@ const telemetry = (() => {
       });
     });
     function show(ready){
+      if(ready)document.getElementById('offline-offer')?.remove();
       button.disabled=ready;
       button.textContent=ready?'Ready for offline play':label;
       status.textContent='';
