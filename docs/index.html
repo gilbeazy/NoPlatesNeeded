@@ -698,7 +698,7 @@ html[data-starting] body > :not(dialog) { display: none !important; }
 }
 
 #view-kitchen[data-scene="smokehouse"] {
-  --kitchen-still: url(./assets/4cb3e10dd6df9bb122de0f542b5d4a2ebf8bbf497a3d5c471054e2b621fb9878.webp);
+  --kitchen-still: url(./assets/d3568943c66e5cae3e34a2d4bc68252678f1aa3c8ee2cc1f41089e7628a4a8b4.webp);
   --safe-start: 0.19; --safe-end: 0.85;
   --box-x: 0.27; --box-y: 0.73;
   --orders-x: 0.75; --orders-y: 0.75;
@@ -3611,7 +3611,7 @@ main #view-battle .replay-actions,main #view-battle .replay-readout,main #view-b
     <!-- ===================================================================== -->
     <p role="status" id="recovery17"></p><section id="view-kitchen" aria-label="Kitchen headquarters">
       <div class="kitchen-diner" aria-hidden="true">
-        <video id="kitchen-film" muted playsinline loop preload="none" data-src="./assets/cc97e404e1a68dff15277161f5fe741efec4736cad16b8d23fffd52fae71c9e4.mp4" data-bram-src="./assets/3cc671f28407acc2e9dfb629a67b65e32ff1d5bb070268a3736e3b310f0c47b4.mp4" data-enzo-src="./assets/d421ee63f289a6d581004de46adc552e0f4deaa060687e5fa5c0d807b6bb5118.mp4" data-kenji-src="./assets/b06a113cc36d47096669fccdc92248e2a680d285a0bdf5245f27ce74fe60f004.mp4" data-lokum-src="./assets/153819771ebb7e122e7a964212d6d8b144d25b0bd79ab347effb118619721ffb.mp4" data-mei-src="./assets/99773419e84664fbb0252dc0c07e25558a26bf3f5dc511a041f1742e2f5fad51.mp4" data-nacha-src="./assets/7ac405782c8b7805b1df2922a8697f5b33c43109008b38e18f505860e8ae1a0b.mp4" data-priya-src="./assets/df8dcded827f8e9f76a45e0b48adce12e95e94229dbd6fae9a162d08c541f195.mp4" data-smokehouse-src="./assets/6224a740423bf3c46efa2091c058f269852825a6c3a2e5048ee90861f35f884c.mp4" data-michelle-src="./assets/62c76ecf914c6289e321646195c65aecf9a055404945bab4e49b75d0c6e2f239.mp4"></video>
+        <video id="kitchen-film" muted playsinline loop preload="none" data-bram-src="./assets/3cc671f28407acc2e9dfb629a67b65e32ff1d5bb070268a3736e3b310f0c47b4.mp4" data-enzo-src="./assets/d421ee63f289a6d581004de46adc552e0f4deaa060687e5fa5c0d807b6bb5118.mp4" data-kenji-src="./assets/b06a113cc36d47096669fccdc92248e2a680d285a0bdf5245f27ce74fe60f004.mp4" data-lokum-src="./assets/153819771ebb7e122e7a964212d6d8b144d25b0bd79ab347effb118619721ffb.mp4" data-mei-src="./assets/99773419e84664fbb0252dc0c07e25558a26bf3f5dc511a041f1742e2f5fad51.mp4" data-nacha-src="./assets/7ac405782c8b7805b1df2922a8697f5b33c43109008b38e18f505860e8ae1a0b.mp4" data-priya-src="./assets/df8dcded827f8e9f76a45e0b48adce12e95e94229dbd6fae9a162d08c541f195.mp4" data-smokehouse-src="./assets/aa3db402547f9542ff6cd3a5ae5942535b0d28bda6ccf33e5c7ea18c9205d9c0.mp4" data-michelle-src="./assets/62c76ecf914c6289e321646195c65aecf9a055404945bab4e49b75d0c6e2f239.mp4"></video>
         <audio id="mei-kitchen-music" loop preload="none" data-src="./assets/30ebf310c6778989600fd940ba28548366891f2528d11788ac3504ab63e520c1.mp3"></audio>
       </div>
       <img id="kitchen-wordmark" src="./assets/52ad12b634268ae282c0011e85317b507b71e5886a23bb1549b497043cd4555f.webp" alt="No Plates Needed?!">
@@ -3920,8 +3920,8 @@ main #view-battle .replay-actions,main #view-battle .replay-readout,main #view-b
           <div hidden style="margin-top:12px"><label><input type="checkbox" id="mock-telemetry-consent"> Share gameplay statistics</label><p>Sharing gameplay statistics helps the developer improve game balance, fix bugs and deliver a better game experience. Thanks for playing No Plates Needed?!</p><p>With your permission, our relay sends squad choices, battle results, browser family, loading-time ranges and error codes to PostHog US. A random visit ID lasts for this page.</p></div>
         </section>
         
-        <div><button type="button" id="offline-save" data-size="52.9 MB" disabled>Download for offline play (52.9 MB)</button><small id="offline-status" role="status"></small></div><footer class="settings-foot">
-          <div><strong>No Plates Needed?!</strong> <span id="settings-version-badge">v1.00.040</span></div>
+        <div><button type="button" id="offline-save" data-size="50.3 MB" disabled>Download for offline play (50.3 MB)</button><small id="offline-status" role="status"></small></div><footer class="settings-foot">
+          <div><strong>No Plates Needed?!</strong> <span id="settings-version-badge">v1.00.041</span></div>
           <button onclick="resetSaveData()">Hard Reset Game</button>
           <small>© 2026 A game by Gilbeazy. All rights reserved.</small>
         </footer>
@@ -4834,7 +4834,7 @@ main #view-battle .replay-actions,main #view-battle .replay-readout,main #view-b
 
       for (const video of document.querySelectorAll('#opening-film video, #kitchen-film')) {
         video.volume = SoundFX.effectsLevel * (video.id === 'kitchen-film' && SoundFX.ducking ? .22 : 1);
-        const hasSound = video.id !== 'kitchen-film' || video.closest('.cinematic-kitchen');
+        const hasSound = video.id !== 'kitchen-film' || (video.closest('.cinematic-kitchen') && !video.hasAttribute('data-intro-fallback'));
         video.muted = !hasSound || !kitchenAudioUnlocked || SoundFX.muted || SoundFX.effectsLevel === 0;
       }
     }
@@ -5001,7 +5001,7 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
       document.addEventListener('visibilitychange', refresh);
       return id => { stage = venues[id - 1] || venues[0]; elapsed = 0; refresh(); };
     })();
-    const APP_VERSION = '1.00.040';
+    const APP_VERSION = '1.00.041';
     const SAVE_STORAGE_KEY = 'foodfight_save_v1';
     const NPN_SAVE_KEY = 'npn_roster_v2';
 
@@ -5557,6 +5557,8 @@ function resetSaveData() {
       resetKitchenIdle();
     }
 
+    const failedKitchenScenes = new Set();
+
     function initKitchenScene() {
       updateKitchenIdle(!document.getElementById('view-kitchen').classList.contains('hidden'));
       for (const event of ['pointerdown', 'keydown', 'wheel', 'visibilitychange', 'close']) {
@@ -5564,7 +5566,14 @@ function resetSaveData() {
       }
       const film = document.getElementById('kitchen-film');
       film.addEventListener('playing', () => film.classList.add('is-playing'));
-      film.addEventListener('error', () => film.classList.remove('is-playing'));
+      film.addEventListener('error', () => {
+        film.classList.remove('is-playing');
+        const scene = document.getElementById('view-kitchen').dataset.scene;
+        if (scene && !film.hasAttribute('data-intro-fallback') && film.error) {
+          failedKitchenScenes.add(scene);
+          syncKitchenFilm();
+        }
+      });
       film.addEventListener('pause', () => film.classList.remove('is-playing'));
       backgroundMotionDefault.addEventListener('change', syncBackgroundMotion);
       document.addEventListener('backgroundmotionchange', syncKitchenFilm);
@@ -5629,15 +5638,18 @@ function resetSaveData() {
 
     function syncKitchenFilm() {
       const film = document.getElementById('kitchen-film');
-      syncSceneAudio();
       if (document.hidden || !backgroundMotionEnabled() ||
           document.getElementById('view-kitchen').classList.contains('hidden')) {
+        syncSceneAudio();
         film.pause();
         film.classList.remove('is-playing');
         return;
       }
       const scene = document.getElementById('view-kitchen').dataset.scene;
-      const source = scene ? film.dataset[scene + 'Src'] : film.dataset.src;
+      const chefSource = scene && !failedKitchenScenes.has(scene) && film.dataset[scene + 'Src'];
+      film.toggleAttribute('data-intro-fallback', !chefSource);
+      const source = chefSource || document.querySelector('#opening-film video').dataset.src;
+      syncSceneAudio();
       if (film.getAttribute('src') !== source) {
         film.classList.remove('is-playing');
         film.src = source;
