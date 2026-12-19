@@ -3666,7 +3666,8 @@ body.guided-fight #game-hud{z-index:91;pointer-events:none}
 body.guided-fight #game-hud .wallet button{pointer-events:auto}
 body.guided-fight :is(#game-hud,#game-dock) [inert]{opacity:.45}
 
-body:has(#hero-modal:not(.hidden)) :is(#ff-guide,#ff-ring,#ff-arrow,#ff-shield){display:none}
+/* The guided swap targets controls inside the picker. Other hero dialogs suspend the guide. */
+body:has(#hero-modal:not(.hidden)):not(:has(#ff-guide.ff-swap:not([hidden]))) :is(#ff-guide,#ff-ring,#ff-arrow,#ff-shield){display:none}
 .tour-card-tip{padding:10px 30px 10px 10px;background:#fff4dc;color:#362719;border-radius:8px}
 
 .award-ribbon{width:1.05em;height:1.3em;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px #2226)}
@@ -4052,7 +4053,7 @@ body:has(#hero-modal:not(.hidden)) :is(#ff-guide,#ff-ring,#ff-arrow,#ff-shield){
         </section>
         
         <div><button type="button" id="offline-save" data-size="52.6 MB" disabled>Download for offline play (52.6 MB)</button><small id="offline-status" role="status"></small></div><footer class="settings-foot">
-          <div><strong>No Plates Needed?!</strong> <span id="settings-version-badge">v1.00.043</span></div>
+          <div><strong>No Plates Needed?!</strong> <span id="settings-version-badge">v1.00.044</span></div>
           <button onclick="resetSaveData()">Hard Reset Game</button>
           <small style="display:block"><a href="mailto:noplatesneeded.support@gmail.com">noplatesneeded.support@gmail.com</a></small>
           <small>© 2026 A game by Gilbeazy. All rights reserved.</small>
@@ -4521,7 +4522,8 @@ body:has(#hero-modal:not(.hidden)) :is(#ff-guide,#ff-ring,#ff-arrow,#ff-shield){
               this.bgmTimer = setTimeout(scheduleLoop, 45);
               return;
             }
-            const theme = MUSIC_THEMES[stage] || MUSIC_THEMES[0];
+            const venue = stageVenue(STAGES.find(s => s.id === stage));
+            const theme = MUSIC_THEMES[venue] || MUSIC_THEMES[0];
             const eighthSec = 60 / theme.bpm / 2;
 
             if (this.nextNoteTime < this.ctx.currentTime - 0.15) {
@@ -4554,7 +4556,7 @@ body:has(#hero-modal:not(.hidden)) :is(#ff-guide,#ff-ring,#ff-arrow,#ff-shield){
                 else if (step % 2 === 1 && stage) this.playDrumHit('hat', t);
 
                 if (stage && typeof venueRhythms !== 'undefined') {
-                  const inst = venueRhythms[stage]?.[step % 16];
+                  const inst = venueRhythms[venue]?.[step % 16];
                   if (inst && typeof kitchenInstruments !== 'undefined') {
                     this.playKitchenAccent(kitchenInstruments[inst], t);
                   }
@@ -5085,8 +5087,27 @@ body:has(#hero-modal:not(.hidden)) :is(#ff-guide,#ff-ring,#ff-arrow,#ff-shield){
       { id: 3, name: 'Stage 3: Sushi Counter Showdown', chefId: 'nacha_fuego', reward: 135, scale: 1.1, squad: ['baguette_benoit','brisket_bobby','tandoori_tariq','cornbread_candice','halo_halo_hani'] },
       { id: 4, name: 'Stage 4: Carolina Pit Clash', chefId: 'big_smokey', reward: 160, scale: 0.99, squad: ['meatball_marco','caramel_kemal','injera_imani','samosa_samira','matcha_mina'] },
       { id: 5, name: 'Stage 5: Sunday Ragù Rumble', chefId: 'maitre_michelle', reward: 195, scale: 1.04, squad: ['ramen_ren','caramel_kemal','sorbet_celine','mezze_malik','nephew_nasir'] },
-      { id: 6, name: 'Stage 6: The Final Service', chefId: 'kenji_oyakata', reward: 250, scale: 1.08, squad: ['fogo_felipe','churro_charlie','sashimi_sora','pad_thai_pim','kimchi_kian'] }
+      { id: 6, name: 'Stage 6: Omakase Knife Fight', chefId: 'kenji_oyakata', reward: 250, scale: 1.08, squad: ['fogo_felipe','churro_charlie','sashimi_sora','pad_thai_pim','kimchi_kian'] },
+      // Stages 7-10 borrow an existing venue (art, motion, music) until their own art is approved.
+      { id: 7, name: 'Stage 7: Karahi Spice Siege', chefId: 'bawarchi_priya', reward: 285, scale: 1.0, venue: 1, squad: ['gyro_georgios','avo_guard_mateo','tandoori_tariq','samosa_samira','gelato_gianna'] },
+      { id: 8, name: 'Stage 8: Baklava Bazaar Brawl', chefId: 'master_lokum', reward: 325, scale: 1.17, venue: 2, squad: ['caramel_kemal','waffle_willem','nephew_nasir','halo_halo_hani','kimchi_kian'] },
+      { id: 9, name: 'Stage 9: Midnight Praline Melee', chefId: 'chocolatier_bram', reward: 370, scale: 0.94, venue: 5, squad: ['ramen_ren','brisket_bobby','pie_flinger_penny','sashimi_sora','churro_charlie'] },
+      // Stage 10 draws a random Head Chef, who brings the brigade the Brigade Advisor
+      // rates best for them (front to back). See stageLineup below.
+      { id: 10, name: 'Stage 10: The Final Service', random: true, reward: 420, scale: 1.03, venue: 6, brigades: {
+        maestro_enzo: ['ramen_ren','meatball_marco','sloppy_joe','fogo_felipe','tandoori_tariq'],
+        auntie_mei: ['avo_guard_mateo','baguette_benoit','gyoza_grace','nephew_nasir','samosa_samira'],
+        nacha_fuego: ['avo_guard_mateo','baguette_benoit','gyoza_grace','nephew_nasir','samosa_samira'],
+        big_smokey: ['ramen_ren','caramel_kemal','samosa_samira','injera_imani','halo_halo_hani'],
+        maitre_michelle: ['meatball_marco','sloppy_joe','pie_flinger_penny','sashimi_sora','nephew_nasir'],
+        kenji_oyakata: ['avo_guard_mateo','baguette_benoit','gyoza_grace','nephew_nasir','samosa_samira'],
+        bawarchi_priya: ['avo_guard_mateo','gyoza_grace','samosa_samira','tia_tomato','sloppy_joe'],
+        master_lokum: ['avo_guard_mateo','gyoza_grace','nephew_nasir','tia_tomato','sashimi_sora'],
+        chocolatier_bram: ['sloppy_joe','gyoza_grace','samosa_samira','tia_tomato','sashimi_sora']
+      } }
     ];
+    // Venue art, motion and music for a stage. Stages without their own art name a venue.
+    const stageVenue = stage => stage?.venue || stage?.id || 1;
 
     const setBattlefieldMotion = (() => {
       const venues = [{"x": 0.095, "y": 0.28, "mode": "Embers"}, {"x": 0.14, "y": 0.17, "mode": "Flour"}, {"x": 0.9, "y": 0.23, "mode": "Steam"}, {"x": 0.1, "y": 0.2, "mode": "Smoke"}, {"x": 0.89, "y": 0.22, "mode": "Steam"}, {"x": 0.17, "y": 0.19, "mode": "Flamb\u00e9"}];
@@ -5119,7 +5140,48 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
       document.addEventListener('visibilitychange', refresh);
       return id => { stage = venues[id - 1] || venues[0]; elapsed = 0; refresh(); };
     })();
-    const APP_VERSION = '1.00.043';
+
+    // The chef and brigade a stage fields. Most stages are fixed. A random stage
+    // draws any Head Chef, including the player's leader (a mirror match), except
+    // the chef just beaten there. The draw is kept in the save (econ.draws) and lasts
+    // until the player wins on that stage, so a reload, a loss, a retry, an export and
+    // the Brigade Advisor all face the same chef. Without a save (tests, tools) draws
+    // stay in memory.
+    const stageLineup = (() => {
+      const memory = {};
+      const store = () => typeof econ === 'object' && econ && econ.draws && typeof econ.draws === 'object' ? econ.draws : memory;
+      const fields = (stage, id) => typeof id === 'string' && Object.hasOwn(stage.brigades, id);
+      // Save a new draw at once, so reloading cannot replace a chef the player has seen.
+      const persist = () => { if (typeof saveGameState === 'function' && typeof ready17 !== 'undefined' && ready17) saveGameState(); };
+      function draw(stage, previous) {
+        const pool = Object.keys(stage.brigades).filter(id => id !== previous);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function chefFor(stage) {
+        const key = String(stage.id), saved = store(), id = saved[key];
+        if (fields(stage, id)) return id;
+        // A saved chef this build cannot field (a newer roster) stays in the save untouched.
+        // This session faces a stand-in instead.
+        if (id !== undefined) return fields(stage, memory[key]) ? memory[key] : (memory[key] = draw(stage));
+        saved[key] = draw(stage);
+        persist();
+        return saved[key];
+      }
+      function lineup(stage) {
+        if (!stage?.random) return stage;
+        const chefId = chefFor(stage);
+        return {...stage, chefId, squad: stage.brigades[chefId].slice()};
+      }
+      // After a win: the next chef, never the one just beaten. The caller saves the result.
+      lineup.served = stage => {
+        if (!stage?.random) return;
+        const key = String(stage.id), saved = store(), known = fields(stage, saved[key]);
+        const next = draw(stage, known ? saved[key] : memory[key]);
+        if (known || saved[key] === undefined) saved[key] = next; else memory[key] = next;
+      };
+      return lineup;
+    })();
+    const APP_VERSION = '1.00.044';
     const SAVE_STORAGE_KEY = 'foodfight_save_v1';
     const NPN_SAVE_KEY = 'npn_roster_v2';
 
@@ -5172,6 +5234,12 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
     State.firstFight = null;
 
     // Only playable IDs enter State and economy calculations. Retain the rest for export.
+    let unavailableStage = null;
+    // A playable fallback is temporary. Only an actual selection replaces the saved ID.
+    function selectLocalStage(id) {
+      unavailableStage = null;
+      State.selectedStageId = id;
+    }
     let saveExtras = {}, unavailableHeroes = {}, unavailableChef = null, unavailableSlots = [];
     function serializeGameState() {
       return JSON.stringify({
@@ -5183,7 +5251,7 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
         selectedChefId: unavailableChef ?? State.selectedChefId,
         collection: {...unavailableHeroes, ...State.collection},
         squad: State.squad.map((id,i) => id ?? unavailableSlots[i] ?? null),
-        selectedStageId: State.selectedStageId,
+        selectedStageId: unavailableStage ?? State.selectedStageId,
         autoChef: State.autoChef,
         quests: State.quests
       });
@@ -5257,6 +5325,15 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
       return legacyCharacterIds.get(id) ?? id;
     }
 
+    // A saved stage must exist here, or belong to the larger campaign a newer build
+    // declared (see stageId17 in migration.js). Such a stage cannot be played here.
+    function selectableStage(parsed) {
+      const id = parsed.selectedStageId;
+      if (STAGES.some(stage => stage.id === id)) return true;
+      const e = parsed.economy17;
+      return typeof valid17 === 'function' && !!e && valid17(e) && stageId17(e, id);
+    }
+
     function loadGameState(overrideRaw = null, journal = false) {
       try {
         if (overrideRaw === null) {
@@ -5278,7 +5355,7 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
         const count = value => Number.isSafeInteger(value) && value >= 0;
         if (!parsed || !count(parsed.spatulas) || !count(parsed.recipeBooks) ||
             !safeId(parsed.selectedChefId) ||
-            !STAGES.some(stage => stage.id === parsed.selectedStageId) ||
+            !selectableStage(parsed) ||
             !parsed.collection || typeof parsed.collection !== 'object' ||
             Array.isArray(parsed.collection) || !Array.isArray(parsed.squad) ||
             parsed.squad.length !== 5 ||
@@ -5366,13 +5443,15 @@ else{let r=5+u*12,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'
         const knownFields = [...(firstFight ? ['firstFight'] : []),'economy17','rosterVersion','archive','guideSeen','spatulas','recipeBooks',
           'selectedChefId','collection','squad','selectedStageId','autoChef','quests'];
         saveExtras = Object.fromEntries(Object.entries(parsed).filter(([key])=>!knownFields.includes(key)));
+        // Keep an unavailable selection across passive saves. Only a local choice supersedes it.
+        unavailableStage = STAGES.some(s => s.id === parsed.selectedStageId) ? null : parsed.selectedStageId;
         unavailableHeroes = unavailable;
         unavailableSlots = slots;
         unavailableChef = CHEFS.some(c=>c.id===parsed.selectedChefId) ? null : parsed.selectedChefId;
         Object.assign(State, {
           archive, guideSeen: parsed.guideSeen === true, firstFight,
           spatulas: parsed.spatulas, recipeBooks: parsed.recipeBooks, collection, quests,
-          selectedChefId: unavailableChef ? (CHEFS.find(c=>c.id===starterState.selectedChefId) ?? CHEFS[0]).id : parsed.selectedChefId, selectedStageId: parsed.selectedStageId,
+          selectedChefId: unavailableChef ? (CHEFS.find(c=>c.id===starterState.selectedChefId) ?? CHEFS[0]).id : parsed.selectedChefId, selectedStageId: unavailableStage === null ? parsed.selectedStageId : STAGES[STAGES.length - 1].id,
           squad: parsed.squad, autoChef: parsed.autoChef ?? true
         });
         return true;
@@ -5436,6 +5515,7 @@ function resetSaveData() {
         quests: createDefaultQuests(),
         guideSeen: false, firstFight: null
       });
+      unavailableStage=null;
       saveExtras={};unavailableHeroes={};unavailableChef=null;unavailableSlots=[];
       undo17=backup17=null;
       document.getElementById('undo17').disabled=true;
@@ -8877,7 +8957,7 @@ const FoodFX = (() => {
     function selectBattleStage(stageId) {
       SoundFX.play('tap');
       if (Battle.running) return;
-      State.selectedStageId = Number(stageId) || 1;
+      selectLocalStage(Number(stageId) || 1);
       saveGameState();
       setupBattlePreview();
     }
@@ -8899,7 +8979,7 @@ const FoodFX = (() => {
       const st = STAGES.find(s => s.id === State.selectedStageId) || STAGES[0];
       const pill = document.getElementById('stage-reward-pill');
       if (pill) pill.textContent = `Win reward · ${payout17(st,true)[0]} spatulas`;
-      document.getElementById('venue-swatch').style.backgroundImage = `url("${VENUE_ART[st.id-1]}")`;
+      document.getElementById('venue-swatch').style.backgroundImage = `url("${VENUE_ART[stageVenue(st)-1]}")`;
     }
 
     function toggleAutoChef() {
@@ -9103,15 +9183,16 @@ const FoodFX = (() => {
       if (startBtn) startBtn.disabled = false;
 
       const playerChef = CHEFS.find(c => c.id === State.selectedChefId) || CHEFS[0];
-      const stage = STAGES.find(s => s.id === State.selectedStageId) || STAGES[0];
+      const stage = stageLineup(STAGES.find(s => s.id === State.selectedStageId) || STAGES[0]);
+      Battle.lineup = stage;
       const enemyChef = CHEFS.find(c => c.id === FirstFight.rivalChef(stage)) || CHEFS[0];
       Battle.enemyChefId = enemyChef.id;
       Battle.playerChefId = playerChef.id;
       Battle.statsLog.chef_ally = reportEntry(playerChef.name,'ally','chef_'+playerChef.id);
       Battle.statsLog.chef_enemy = reportEntry(enemyChef.name,'enemy','chef_'+enemyChef.id);
       Battle.stageId = stage.id;
-      document.getElementById('kitchen-arena').style.setProperty('--venue-art', `url("${VENUE_ART[stage.id-1]}")`);
-      setBattlefieldMotion(stage.id);
+      document.getElementById('kitchen-arena').style.setProperty('--venue-art', `url("${VENUE_ART[stageVenue(stage)-1]}")`);
+      setBattlefieldMotion(stageVenue(stage));
 
       document.getElementById('player-chef-name').textContent = playerChef.name;
       document.getElementById('player-chef-avatar').innerHTML = getChefPortrait(playerChef.id);
@@ -9183,6 +9264,7 @@ const FoodFX = (() => {
       SoundFX.play('clang');
       SoundFX.cancelVoice();
 
+      selectLocalStage(State.selectedStageId);
       econ.pendingStage=State.selectedStageId;saveGameState();Battle.questCasts=0;Battle.running = true; Battle.paused = Battle.pauseMissed = false; renderBattlePause(); try { telemetry.start(); } catch {}
       renderTabletop();
       document.getElementById('stage-select').disabled = true;
@@ -9915,6 +9997,8 @@ return {prepare,grantFactor,models,sustain,battle,team,skill,cast,turn,advance,p
       const stage = STAGES.find(s => s.id === Battle.stageId) || STAGES[0];
       const firstWin = playerWon && !econ.old && econ.clears.length === 0;
       const firstMinaClear = stage.id === 2 && !econ.clears.includes(stage.id);
+      const faced = Battle.lineup?.id === stage.id ? Battle.lineup : stageLineup(stage);
+      if (playerWon) stageLineup.served(stage);
       econ.pendingStage=null;const [spatulaGain,bookGain]=settle17(stage,playerWon);
       incrementQuestProgress('ults',Battle.questCasts,false);
       State.spatulas += spatulaGain; try { telemetry.finish(playerWon); } catch {}
@@ -9930,7 +10014,7 @@ return {prepare,grantFactor,models,sustain,battle,team,skill,cast,turn,advance,p
         SoundFX.play('win');
         incrementQuestProgress('wins', 1,false);
         if (stage.id < STAGES.length) {
-          State.selectedStageId = stage.id + 1;
+          selectLocalStage(stage.id + 1);
         }
       } else {
         SoundFX.play('hit');
@@ -10004,7 +10088,7 @@ return {prepare,grantFactor,models,sustain,battle,team,skill,cast,turn,advance,p
       const report=latestReport;
       if(!playerWon)setTimeout(()=>{
         if(latestReport!==report || !report.replay || Battle.running)return;
-        tip.querySelector('span').textContent=Book.defeatTip(stage);
+        tip.querySelector('span').textContent=Book.defeatTip(faced);
         tip.hidden=false;
       },0);
       setTimeout(() => {
@@ -10013,7 +10097,7 @@ return {prepare,grantFactor,models,sustain,battle,team,skill,cast,turn,advance,p
         report.resultReady=true;
       }, 450);
       document.getElementById('result-subtitle').textContent = stage.name + ' · ' + reportTime(Battle.timerSec);
-      document.getElementById('result-modal').style.setProperty('--report-art', `url("${VENUE_ART[stage.id-1]}")`);
+      document.getElementById('result-modal').style.setProperty('--report-art', `url("${VENUE_ART[stageVenue(stage)-1]}")`);
       document.getElementById('watch-replay').disabled=!(latestReport.replay?.length>1);
       renderReport('dmg');
       document.getElementById('result-modal').classList.remove('hidden');
@@ -10326,6 +10410,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
       const setGuideText = text => { $('ff-guide-text').textContent = text; };
       function showGuide(g) {
         guide = g;
+        $('ff-guide').classList.toggle('ff-swap', g.context === 'swap');
         const banner = $('ff-guide');
         $('ff-guide-head').textContent = g.header || 'First Food Fight';
         $('ff-guide-title').textContent = g.title;
@@ -10484,7 +10569,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
         hold = 'intro';
         pendingEffects.clear();
         effectsShown.clear();
-        State.selectedStageId = 1;
+        selectLocalStage(1);
         populateStageDropdown();
         switchTab('battle');
         slowStart();
@@ -10692,7 +10777,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
           next.textContent = 'Retry First Food Fight';
           next.onclick = () => {
             closeResultModal();
-            State.selectedStageId = 1;
+            selectLocalStage(1);
             populateStageDropdown();
             setupBattlePreview();
             resetFight();
@@ -10870,7 +10955,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
           ? `${name} (${rarityOf(plan.hero)}) is new from your Lunchbox.`
           : `Your Lunchbox only had heroes you already own. Try ${name} from your bench instead.`;
         showGuide({
-          title: 'Swap a hero into your Brigade',
+          context: 'swap', title: 'Swap a hero into your Brigade',
           text: lead,
           target() {
             const modal = $('hero-modal');
@@ -11093,7 +11178,7 @@ const Economy17=(()=>{
   if(!win)return [0,Number(!repeat&&firstLoss),score];
   const t=Math.max(0,Math.min(1,(score/100-150)/120));
   const rate=repeat?(j<6?25-13*t:8-5*t)/100:1;
-  return [Math.round([90,115,135,160,195,250][i]*rate),Math.max(1,Math.round((5+i)*rate)),score+(repeat?(j<6?100:32):0)];
+  return [Math.round([90,115,135,160,195,250,285,325,370,420][i]*rate),Math.max(1,Math.round((5+i)*rate)),score+(repeat?(j<6?100:32):0)];
  }
  function assist(all,early){
   const points=u=>5*u.stars*(u.stars-1)+u.shards;
@@ -11209,8 +11294,10 @@ async function boot17(){
    document.getElementById('recovery17').textContent='Progress upgraded. Your original save is available in Settings.';
   }else gift17(false);
  }
- if(econ.pendingStage){
-  State.selectedStageId=econ.pendingStage;econ.pendingStage=null;
+ // A future interruption belongs to its own build until a new battle supersedes it.
+ if(econ.pendingStage && STAGES.some(s=>s.id===econ.pendingStage)){
+  selectLocalStage(econ.pendingStage);
+  econ.pendingStage=null;
   econ.note='Battle interrupted. Retry the selected stage. No rewards or attempts were charged.';
   recover=true;
  }
@@ -11251,9 +11338,16 @@ function showBackupReminder(rewards){
  note.append(dismiss);
  rewards.append(note);
 }
+// The original campaign had six stages. Saves without econ.campaign come from it.
+// See campaign17 in migration.js.
+const ORIGINAL_STAGES17=6,CAMPAIGN_LIMIT17=60;
 function blank17(old=false){
- return {version:17,old,clears:[],weight:0,day:getTodayKey(),attempts:0,failed:[],active:0,aid:0,late:0,at28:null,boxes:0,mina:'',gift:false};
+ return {version:17,old,clears:[],weight:0,day:getTodayKey(),attempts:0,failed:[],active:0,aid:0,late:0,at28:null,boxes:0,mina:'',gift:false,
+  campaign:Math.max(ORIGINAL_STAGES17,STAGES.length),draws:{}};
 }
+// Legacy imports (econ.old) carry no completion history for the original stages, so those
+// replay at repeat rates. Stages added later were never playable then and are tracked normally.
+function cleared17(id){return econ.clears.includes(id)||econ.old&&id<=ORIGINAL_STAGES17}
 let econ=blank17();
 function milestone17(){
  if(econ.at28===null&&Object.values(State.collection).filter(x=>x.unlocked&&x.stars===5).length>=28)econ.at28=econ.active;
@@ -11287,14 +11381,14 @@ function checkDay17(){
  }
 }
 function payout17(stage,win){
- const id=stage.id,repeat=econ.old||econ.clears.includes(id);
+ const id=stage.id,repeat=cleared17(id);
  return Economy17.pay(id-1,repeat,win,econ.attempts,econ.weight,!econ.failed.includes(id));
 }
 function settle17(stage,win){
  checkDay17();
  const id=stage.id,[cash,books,weight]=payout17(stage,win);
  if(!win&&!econ.failed.includes(id))econ.failed.push(id);
- if(win&&!econ.old&&!econ.clears.includes(id)){
+ if(win&&!cleared17(id)){
   econ.clears.push(id);if(id===2)grant17();
  }
  econ.weight=weight;
@@ -11314,10 +11408,36 @@ function ordinal17(d){
  return +v;
 }
 function export17(){return 'N17_'+btoa(unescape(encodeURIComponent(JSON.stringify(seal17(serializeGameState())))));}
+// Stage IDs a save may hold: this build's stages, or up to the larger campaign a newer
+// build declared in econ.campaign (bounded). Unknown stages are kept but never played.
+function stageLimit17(e){return Math.max(STAGES.length,e.campaign??0)}
+function stageId17(e,i){return Number.isSafeInteger(i)&&i>=1&&i<=stageLimit17(e)}
+function draws17(e){
+ const d=e.draws;
+ if(d===undefined)return true;
+ if(!d||typeof d!=='object'||Array.isArray(d))return false;
+ return Object.entries(d).every(([k,v])=>/^[1-9][0-9]*$/.test(k)&&stageId17(e,Number(k))&&
+  typeof v==='string'&&/^[a-z][a-z0-9_]*$/.test(v)&&!Object.hasOwn(Object.prototype,v));
+}
 function valid17(e){
- return e?.version===17&&typeof e.old==='boolean'&&e.gift===true&&typeof e.day==='string'&&Number.isFinite(ordinal17(e.day))&&(!e.pendingStage||STAGES.some(s=>s.id===e.pendingStage))&&(!e.note||typeof e.note==='string')&&typeof e.mina==='string'&&
+ return e?.version===17&&typeof e.old==='boolean'&&e.gift===true&&typeof e.day==='string'&&Number.isFinite(ordinal17(e.day))&&
+ (e.campaign===undefined||Number.isSafeInteger(e.campaign)&&e.campaign>=ORIGINAL_STAGES17&&e.campaign<=CAMPAIGN_LIMIT17)&&
+ (e.pendingStage==null||stageId17(e,e.pendingStage))&&draws17(e)&&(!e.note||typeof e.note==='string')&&typeof e.mina==='string'&&
  [e.weight,e.attempts,e.active,e.aid,e.late,e.boxes,e.at28??0].every(x=>Number.isSafeInteger(x)&&x>=0)&&e.aid<=48&&e.late<=7&&
- [e.failed,e.clears].every(a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=1&&i<=6));
+ [e.failed,e.clears].every(a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(i=>stageId17(e,i)));
+}
+// Bring a save up to this build's campaign once. econ.campaign records the campaign size
+// the save has seen, so later loads, imports and rollbacks never repeat a step, and a
+// save from a larger campaign is never lowered.
+function campaign17(){
+ if(!econ.draws)econ.draws={};
+ const from=econ.campaign??ORIGINAL_STAGES17;
+ if(from>=STAGES.length)return;
+ // Finished the original six stages: continue at Stage 7. Nothing is marked cleared.
+ // Legacy imports have no completion history and keep their selection.
+ if(from===ORIGINAL_STAGES17&&econ.clears.includes(ORIGINAL_STAGES17)&&STAGES.some(s=>s.id===ORIGINAL_STAGES17+1))
+  State.selectedStageId=ORIGINAL_STAGES17+1;
+ econ.campaign=STAGES.length;
 }
 function load17(raw,legacy=false,journal=false){
  const x=JSON.parse(raw);
@@ -11341,6 +11461,7 @@ function load17(raw,legacy=false,journal=false){
  if(legacy){
   milestone17();gift17(true);
  }
+ campaign17();
  // Defer normalization to the next ordinary save. Loading a roster is read-only.
 }
 function importReview17(before,raw,hasUndo){
@@ -11714,7 +11835,7 @@ const Book=(()=>{
   let history=[],view={},pending=null,cache=null;
   const snapshot=()=>JSON.stringify([leader(),State.selectedStageId,State.squad,State.collection]);
   function advice(target){
-    const key=snapshot()+target.id;
+    const key=snapshot()+target.id+target.chefId;
     if(cache?.key!==key)cache={key,data:A.advise(leader(),target,State.collection,State.squad.slice(),courseCandidate(leader()))};
     return cache.data;
   }
@@ -11773,7 +11894,7 @@ const Book=(()=>{
   }
   function advisor(stageId){
     if(HEROES.filter(h=>own(h.id)).length<5)return note('More heroes needed','Unlock five heroes to compare complete brigades.');
-    const target=STAGES.find(s=>s.id==stageId)||stage();
+    const target=stageLineup(STAGES.find(s=>s.id==stageId)||stage());
     const changeStage=target.id!==State.selectedStageId;
     const r=advice(target),{current:cur,best}=r;
     pending={key:snapshot(),ids:best.ids.slice(),stageId:target.id};
@@ -11861,13 +11982,16 @@ const Book=(()=>{
     nacha_fuego:'Nacha marks the whole brigade while Bobby breaks shields and Tariq adds Scorched. Sanitize helps, but a single removal can leave a mark behind.',
     big_smokey:'Smokey strips shields and burns both rows. Quick Snack survives the strip. Fast direct hits give Imani fewer chances to extend Samira’s mark.',
     maitre_michelle:'Michelle clears harmful effects and heals. Pressure one target before the next tray. Ren redirects normal shots and Céline can strip attack boosts.',
-    kenji_oyakata:'Kenji strikes front first. Sora and Felipe finish low-health targets while Kian and Pim strip helpful effects. Heal before the threshold or race their finishers.'
+    kenji_oyakata:'Kenji strikes front first. Sora and Felipe finish low-health targets while Kian and Pim strip helpful effects. Heal before the threshold or race their finishers.',
+    bawarchi_priya:'Tariq, Samira, Mateo and Gianna stack Scorched, Tenderized and In the Weeds for Priya to boost. Sanitize or Quick Snack before her ultimate, and expect Georgios to cleanse his own side.',
+    master_lokum:'Kemal and Hani slow your brigade with In the Weeds while Lokum stuns on odd casts and Nasir speeds up. Sanitize or your own Espresso Shot wins turns back. Kian strips helpful effects, so spread your boosts.',
+    chocolatier_bram:'Bram’s Sugar Rush powers Charlie, Penny and Sora. Palate Cleanser or Called Out blunts the boost, and keep injured heroes healthy so Sora cannot execute them. Ren holds the front with Order Up!'
   };
   function strategy(s){
     const enemy=people[s.chefId],board=A.threats(s),e=A.enemy(s);
     const counter=t=>HEROES.filter(h=>own(h.id)&&A.keywords(h.id).some(k=>t.counters.includes(k)));
     return field('Scout a stage','bk-stage',STAGES,s.id)+
-      note(enemy.name,scout[s.chefId]||enemy.gameplan)+line(s.chefId,enemy.ultDesc)+
+      note(enemy.name+(s.random?' · tonight’s guest chef':''),(!s.random&&scout[s.chefId])||enemy.gameplan)+line(s.chefId,enemy.ultDesc)+
       fold('Rival brigade · Level '+e.level+' · ×'+e.scale,s.squad.map((id,i)=>line(id,slotName(i)+' · '+people[id].skillDesc)).join(''))+
       '<h3>Threats & unlocked counters</h3>'+board.map((t,i)=>fold(t.k+' · '+t.sources.map(name).join(', '),
         '<p>'+M.glossary[t.k][2]+'</p>'+chips(t.counters)+(counter(t).map(h=>line(h.id,status(h.id)+' · '+A.keywords(h.id).filter(k=>t.counters.includes(k)).join(', '))).join('')||'<p>No direct hero counter unlocked. Try '+t.counters.join(' or ')+' as a recruitment goal.</p>'),i===0)).join('')+
@@ -11878,7 +12002,7 @@ const Book=(()=>{
     view={key,arg};
     const back=history.length?'<button aria-label="Back" data-go="back">←</button>':'<span aria-hidden="true" style="width:44px"></span>';
     bar.innerHTML=`${back}<button id="book-title" title="Cookbook home" data-go="home">${titles[key]}</button><button aria-label="Close handbook" data-go="close">✕</button>`;
-    page.innerHTML=({home,chefs:()=>roster(true),heroes:()=>roster(false),chef,hero,advisor,academy,word,strategy:()=>strategy(STAGES.find(s=>s.id==arg)||stage())})[key](arg);
+    page.innerHTML=({home,chefs:()=>roster(true),heroes:()=>roster(false),chef,hero,advisor,academy,word,strategy:()=>strategy(stageLineup(STAGES.find(s=>s.id==arg)||stage()))})[key](arg);
     if(key==='hero')growth(arg);
     if(key==='academy')calculate();
     page.focus({preventScroll:true});page.scrollTop=scroll;
@@ -11922,7 +12046,7 @@ const Book=(()=>{
         return show('advisor',view.arg);
       }
       unavailableSlots=[];State.squad=pending.ids.slice();
-      State.selectedStageId=pending.stageId;
+      selectLocalStage(pending.stageId);
       pending=null;
       saveGameState();
       closeOverlays();
