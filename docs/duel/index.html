@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yZXOHw5Hcz8ECTeXGqz3BCO1uBht12TnChuk/bDPplw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src https://npn-telemetry.kendallsg.workers.dev/events; media-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-44PIJelz+xEMB5ckolbl7J6geeN1UTVXlTF2K8xVYaA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src https://npn-telemetry.kendallsg.workers.dev/events; media-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <script>(()=>{
  const duel=location.pathname.includes('/duel/');
  function retry(){
@@ -26,7 +26,226 @@
   if(!document.getElementById('app').dataset.room)setTimeout(()=>{if(!document.getElementById('app').dataset.room)retry()},4000);
  });
 })();
-</script><meta name="application-name" content="No Plates Needed?!"><meta name="version" content="2.00.000">
+
+;// Shared documents only. Native orientation always wins once the viewport fits.
+(()=>{
+ const duel=location.pathname.includes('/duel/');
+ const mobile=navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints>0 && (navigator.platform==='MacIntel'||(!/Windows|Linux x86/.test(navigator.userAgent)&&matchMedia('(pointer: coarse)').matches)));
+ const preferred=duel?'landscape':'portrait';
+ const root=document.documentElement;
+ const width=()=>root.clientWidth||innerWidth;
+ const height=()=>root.clientHeight||innerHeight;
+ let turn=0,timer,tip,styles,dismissed=false;
+ // Input and animations use logical board coordinates. DOM hit tests keep native coordinates.
+ window.npnView={
+  get width(){return turn?height():innerWidth},
+  get height(){return turn?width():innerHeight},
+  x:e=>turn===1?e.clientY:turn===-1?height()-e.clientY:e.clientX,
+  y:e=>turn===1?width()-e.clientX:turn===-1?e.clientX:e.clientY,
+  rect(node){
+   const r=node?.getBoundingClientRect();
+   if(!turn||!r)return r;
+   return new DOMRect(turn===1?r.top:height()-r.bottom,turn===1?width()-r.right:r.left,r.height,r.width);
+  },
+  // The lunchbox is a top-layer dialog, positioned relative to the physical screen.
+  dialogBox(node){
+   const r=node.getBoundingClientRect();
+   if(!turn)return r;
+   return new DOMRect(r.left+(r.width-r.height)/2,r.top+(r.height-r.width)/2,r.height,r.width);
+  },
+  table(i){
+   if(!turn)return;
+   const v=window.visualViewport;
+   return {i:{l:i.t,t:i.r,r:i.b,b:i.l},
+    width:Math.max(200,Math.min(height(),v?.height??height())-i.t-i.b),
+    height:Math.max(150,Math.min(width(),v?.width??width())-i.l-i.r)};
+  }
+ };
+ if(window.top!==window.self)return;
+ if(!mobile){
+  // Keep desktop controls upright even when a narrow window triggers phone breakpoints.
+  document.addEventListener('DOMContentLoaded',()=>{
+   for(const sheet of document.styleSheets){
+    if(sheet.href&&new URL(sheet.href).origin!==location.origin)continue;
+    for(const rule of sheet.cssRules){
+     if(!rule.media)continue;
+     const query=rule.media.mediaText;
+     if(query.includes('orientation: portrait'))rule.media.mediaText='not all';
+     else if(query.includes('orientation: landscape'))rule.media.mediaText=query.replace('(orientation: landscape)','(min-width: 0px)');
+    }
+   }
+  },{once:true});
+  return;
+ }
+ // Home already has native portrait and landscape layouts. Release a game
+ // lock on return, including when the browser restores Home from its cache.
+ if(!duel&&!location.pathname.includes('/face-off/')){
+  function release(){
+   try{screen.orientation?.unlock?.()}catch{ /* No active lock. */ }
+  }
+  release();
+  window.addEventListener('pageshow',e=>{if(e.persisted)release()});
+  return;
+ }
+ // Navigation consumes the Home gesture. Ask inside the game while a real
+ // tap is active, leaving Menu, return links and manual fullscreen alone.
+ if(duel||location.pathname.includes('/face-off/')){
+  const active=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  const manual='#fsbtn,[data-act="fullscreen"],#settings-fullscreen';
+  const play=duel?'.swap,.deal-submit,.hcard,#bell,.slot':'#ff-start-go,#ff-start .ff-skip,#game-dock button,#btn-start-fight,#btn-open-pack';
+  function firstTap(event){
+   if(!event.isTrusted||!event.target.closest)return;
+   if(event.target.closest(manual)){disarm();return}
+   if(!event.target.closest(play))return;
+   disarm();
+   // The installed window's display mode does not establish that the
+   // game document itself has entered the Fullscreen API.
+   if(active())return;
+   try{
+    if(root.requestFullscreen&&document.fullscreenEnabled!==false){
+     root.requestFullscreen({navigationUI:'hide'})?.catch(()=>{});
+    }else if(document.webkitFullscreenEnabled!==false){
+     root.webkitRequestFullscreen?.()?.catch(()=>{});
+    }
+   }catch{ /* Keep the normal viewport and rotation fallback. */ }
+  }
+  function disarm(){document.removeEventListener('click',firstTap,true)}
+  document.addEventListener('click',firstTap,true);
+  document.addEventListener('fullscreenchange',disarm,{once:true});
+  document.addEventListener('webkitfullscreenchange',disarm,{once:true});
+ }
+ const matches=matchMedia('(orientation: '+preferred+')');
+ // An installed browser can deliver the orientation event before the window
+ // dimensions change. Use the current layout box whenever we remeasure.
+ const fits=()=>duel?width()>height():height()>=width();
+ // Swap responsive breakpoints and viewport units only while CSS supplies the quarter turn.
+ // Preserve the original declarations to avoid cumulative changes on repeated rotations.
+ function swapStyles(){
+  const undo=[];
+  function rewrite(text){
+   return text.replace(/(\d)([sld]?v)(w|h)\b/gi,(_,n,v,d)=>n+v+(d==='h'?'w':'h'))
+    .replace(/safe-area-inset-(left|top|right|bottom)/g,(_,edge)=>{
+     const edges=['left','top','right','bottom'];
+     return 'safe-area-inset-'+edges[(edges.indexOf(edge)+turn+4)%4];
+    });
+  }
+  function visit(rules){
+   for(const rule of rules){
+    if(rule.media){
+     const before=rule.media.mediaText;
+     const after=before.replace(/\b(width|height|portrait|landscape)\b/g,k=>({width:'height',height:'width',portrait:'landscape',landscape:'portrait'})[k]);
+     if(before!==after){undo.push(()=>rule.media.mediaText=before);rule.media.mediaText=after}
+    }
+    if(rule.style){
+     const before=rule.style.cssText,after=rewrite(before);
+     if(before!==after){undo.push(()=>rule.style.cssText=before);rule.style.cssText=after}
+    }
+    if(rule.cssRules)visit(rule.cssRules);
+   }
+  }
+  styles=undo;
+  for(const sheet of document.styleSheets)if(sheet.ownerNode!==style&&!sheet.disabled)visit(sheet.cssRules);
+ }
+ function clear(){
+  turn=0;
+  root.removeAttribute('data-turn');
+  if(styles){for(const restore of styles)restore();styles=null}
+ }
+ function prompt(){
+  if(fits()||document.hidden||!document.body||dismissed)return;
+  if(duel){
+   const guard=document.querySelector('#rotate');
+   if(!guard||guard.querySelector('button'))return;
+   const play=document.createElement('button');
+   play.textContent='Play without rotating';
+   play.type='button';
+   play.style.cssText='min-height:44px;padding:8px 16px;background:#ffbd4a;color:#301b13;border-radius:12px;font:700 16px system-ui';
+   play.onclick=()=>{dismissed=true;root.dataset.skipTurn='';};
+   guard.append(play);
+   return;
+  }
+  if(!tip){
+   tip=document.createElement('aside');
+   tip.id='rotation-tip';tip.setAttribute('role','status');
+   tip.style.cssText='position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:2147483646;display:flex;align-items:center;gap:8px;background:#301b13;color:#ffe7bc;border:1px solid #efb754;border-radius:16px;padding:4px 6px 4px 14px;width:max-content;max-width:88vw;font:700 15px system-ui';
+   tip.textContent='Turn your device upright.';
+   const close=document.createElement('button');
+   close.textContent='×';close.type='button';close.setAttribute('aria-label','Dismiss rotation tip');
+   close.style.cssText='margin:0;width:44px;min-height:44px;color:#301b13;background:#ffbd4a;border-radius:12px';
+   close.onclick=()=>{dismissed=true;tip.remove()};
+   tip.append(close);
+  }
+  const dialog=document.querySelector('dialog[open]');
+  tip.style.position=dialog?'static':'fixed';
+  tip.style.transform=dialog?'none':'translateX(-50%)';
+  (dialog||document.body).append(tip);
+ }
+ function layout(){
+  clearTimeout(timer);
+  if(fits()){dismissed=false;delete root.dataset.skipTurn;clear();tip?.remove();return}
+  if(!document.body||document.readyState==='loading'||document.hidden)return;
+  const angle=screen.orientation?.angle??window.orientation;
+  const direction=duel||angle===270||angle===-90?1:-1;
+  if(turn===direction)return;
+  if(turn)clear();
+  try{
+   if(CSS.supports('transform','rotate(90deg)')&&CSS.supports('height','100dvh')){
+    turn=direction;
+    swapStyles();
+    root.dataset.turn=turn===1?'right':'left';
+    const r=document.body.getBoundingClientRect();
+    // Dynamic viewport height can differ from innerHeight while Chrome's
+    // bars settle. Verify the actual quarter turn against the body box.
+    if(r.width>0&&r.height>0&&Math.abs(r.width-document.body.offsetHeight)<2&&Math.abs(r.height-document.body.offsetWidth)<2){
+     tip?.remove();return;
+    }
+   }
+  }catch{ /* Restricted stylesheets or unsupported layout. */ }
+  clear();
+  timer=setTimeout(prompt,350);
+ }
+ async function request(){
+  layout();
+  if(document.hidden||!screen.orientation?.lock)return;
+  try{await screen.orientation.lock(preferred)}catch{ /* CSS handles rejected locks. */ }
+  finally{layout()}
+ }
+ // Retry once when the viewport leaves the preferred orientation. A lock
+ // requested before fullscreen can be denied or remain unsettled.
+ let aligned=fits();
+ function resize(){
+  const wasAligned=aligned;
+  aligned=fits();
+  if(wasAligned&&!aligned)request();
+  else layout();
+ }
+ const style=document.createElement('style');
+ style.textContent=`
+ html[data-turn]{overflow:hidden!important;--angle:-90deg}
+ html[data-turn=right]{--angle:90deg}
+ html[data-turn] body{position:fixed!important;inset:50% auto auto 50%!important;width:100dvh!important;height:100vw!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;transform-origin:center!important;transform:translate(-50%,-50%) rotate(var(--angle))!important;box-sizing:border-box}
+ html[data-turn=left] body{overflow-y:auto}
+ #rotate{flex-direction:column;gap:16px}
+ html[data-turn=right] #rotate,html[data-skip-turn] #rotate{display:none!important}
+ html[data-turn] #tin-opening[open]{transform:rotate(var(--angle));transform-origin:center}
+ html[data-turn] dialog[open]:not(#tin-opening){position:fixed;inset:50% auto auto 50%!important;margin:0!important;transform-origin:center!important;transform:translate(-50%,-50%) rotate(var(--angle))!important;max-height:96vw;max-width:96dvh}
+ `;
+ document.head.append(style);
+ window.addEventListener('resize',resize);
+ window.visualViewport?.addEventListener('resize',resize);
+ screen.orientation?.addEventListener?.('change',resize);
+ window.addEventListener('orientationchange',resize);
+ matches.addEventListener?.('change',resize);
+ document.addEventListener('visibilitychange',request);
+ document.addEventListener('fullscreenchange',request);
+ document.addEventListener('webkitfullscreenchange',request);
+ window.addEventListener('pageshow',e=>{if(e.persisted)request()});
+ window.addEventListener('pagehide',()=>{clearTimeout(timer);tip?.remove()});
+ document.addEventListener('DOMContentLoaded',layout,{once:true});
+ request();
+})();
+</script><meta name="application-name" content="No Plates Needed?!"><meta name="version" content="2.00.001">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -646,7 +865,7 @@ html, body { height: 100%; overscroll-behavior: none; }
 #rival-play .ticket {font-size:20px}
 #rival-play .sr3 {flex:none}
 #rival-play .areaIcon {height:26px;width:26px}
-#rival-play .tx,#rival-play .socket {display:none}
+#rival-play .tx {display:none}
 #callout>div {border:1px solid #4d1704;border-radius:7px;overflow:hidden;
   background:linear-gradient(#491d0b,#271106);text-shadow:0 1px 2px #200902}
 #callout b,#callout strong,#callout span,#callout small {display:block}
@@ -905,6 +1124,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script type="application/json" id="assets-india">{"room":"../assets/6c2330242733b3ac71be7c1d31d1dcd35840f9322c05c8cc29fa1c583daea4e5.webp","clock":"../assets/5e14352fcd972b724f9f4b873f84aa2c46ea4c4b519d77c2e2610e5fe35af301.webp","rail":"../assets/fda57a44ba371c36a90db509d0b085ed47d809ff74308c83fb347472a8f3dbaf.webp","bell":"../assets/e4d95a6df5443113bad614e73431918aad47a5dd5bd41b5833aba7899522dff7.webp"}</script>
 <script type="application/json" id="assets-china">{"room":"../assets/b1b7a2c1f976ab312bb9e7a55427a20b7674a2a1b81cc2152188e096b57de45a.webp","clock":"../assets/0e45cef8bb1bc9a481db86d0dc8d02fbba702d930a3f93b90878401de6f3e56c.webp","rail":"../assets/237c36bf6ac35fb844ccbfda7fb50f6483bb023a66e8545398ff25893e29c528.webp","bell":"../assets/b33b7e549515648c458f4cd82b5426cc7a1c0a0e1e2e9df716a78cad387bcc56.webp","pagoda":"../assets/de59793baae739ef7a13f0e99d2324ed8907fecc222fb2a83684ccb5c0f072cb.webp"}</script>
 <script type="application/json" id="assets-thailand">{"room":"../assets/1df0e7e66df37e629bcd7b7ce6bb48e7b3081b130deb33a9232494266240cfea.webp","clock":"../assets/89785fdf78ca7f93bbd9404563c9c86f3eeddf840d9a22cf612c0f40f469c723.webp","rail":"../assets/c928924c81d84442d20b8a61ae31b79f9e914be5da65e8f66a6778b345407631.webp","bell":"../assets/6ab22877b424ffc7998d47aff16500f7ec91c76c9a754ed4566c6485cb5dfc8c.webp"}</script>
-<script src="../assets/a46c2d503dc4672c20d9bc6e85da08edafcc1c505d850c3111a31dc20db65763.js"></script>
+<script src="../assets/2a99ed5568e642b14987cd5005038ecf0bf0d4b09bf2242211630054f4f47d1c.js"></script>
 </body>
 </html>

@@ -87,6 +87,7 @@ h3{color:var(--gold);margin-top:1.1em}
 .room img{width:100%;border-radius:6px}
 .children{grid-template-columns:repeat(2,1fr);padding-top:14px}
 .children section{padding:.85em;background:#1a090580;border-radius:9px}
+.children section img{float:left;width:min(30%,80px);height:auto;border-radius:6px;margin-right:.8em}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(4,1fr)}.grid .card{font-size:21cqw}.hero{padding-inline:5vw;grid-template-columns:44% 56%}.gold,.dark{padding-inline:1em}.actions{gap:10px}.fan .card{font-size:min(19vw,29vh)}}
 @media(max-height:580px) and (orientation:landscape){
 :root{--head:clamp(48px,14svh,75px);--foot:clamp(42px,12svh,60px)}
