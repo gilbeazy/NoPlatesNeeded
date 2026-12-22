@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#3D2314" />
   
-  <title>Full Course Face-Off · No Plates Needed?!</title><meta name="application-name" content="No Plates Needed?!"><meta name="version" content="2.00.000">
+  <title>Full Course Face-Off · No Plates Needed?!</title><meta name="application-name" content="No Plates Needed?!"><meta name="version" content="2.00.001">
   <style>:root{--npn-grass:url('../assets/a6888ea80a729a31315f074edbb2e1c64c62436b6d68fe980a4e18d09882412d.webp')}:root{--npn-diner:url(../assets/b2c4f0bc4f0e90313ae05d9d03f3beed7b7a08b8e26c7b7dca415e8ca02f024d.webp)}
     :root {
       --bg-cream: #FFF8EB;
@@ -2273,6 +2273,9 @@ video {
 .min-h-screen {
   min-height: 100vh;
 }
+.w-1 {
+  width: 0.25rem;
+}
 .w-10 {
   width: 2.5rem;
 }
@@ -2284,6 +2287,9 @@ video {
 }
 .w-44 {
   width: 11rem;
+}
+.w-5 {
+  width: 1.25rem;
 }
 .w-7 {
   width: 1.75rem;
@@ -3698,7 +3704,225 @@ body:has(#hero-modal:not(.hidden)):not(:has(#ff-guide.ff-swap:not([hidden]))) :i
 #hero-modal-content .hero-sheet.master-chef .rating-caption{color:#764418;font-size:14px}
 #good-yum p{text-wrap:balance}
 </style>
-</head>
+<script>// Shared documents only. Native orientation always wins once the viewport fits.
+(()=>{
+ const duel=location.pathname.includes('/duel/');
+ const mobile=navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints>0 && (navigator.platform==='MacIntel'||(!/Windows|Linux x86/.test(navigator.userAgent)&&matchMedia('(pointer: coarse)').matches)));
+ const preferred=duel?'landscape':'portrait';
+ const root=document.documentElement;
+ const width=()=>root.clientWidth||innerWidth;
+ const height=()=>root.clientHeight||innerHeight;
+ let turn=0,timer,tip,styles,dismissed=false;
+ // Input and animations use logical board coordinates. DOM hit tests keep native coordinates.
+ window.npnView={
+  get width(){return turn?height():innerWidth},
+  get height(){return turn?width():innerHeight},
+  x:e=>turn===1?e.clientY:turn===-1?height()-e.clientY:e.clientX,
+  y:e=>turn===1?width()-e.clientX:turn===-1?e.clientX:e.clientY,
+  rect(node){
+   const r=node?.getBoundingClientRect();
+   if(!turn||!r)return r;
+   return new DOMRect(turn===1?r.top:height()-r.bottom,turn===1?width()-r.right:r.left,r.height,r.width);
+  },
+  // The lunchbox is a top-layer dialog, positioned relative to the physical screen.
+  dialogBox(node){
+   const r=node.getBoundingClientRect();
+   if(!turn)return r;
+   return new DOMRect(r.left+(r.width-r.height)/2,r.top+(r.height-r.width)/2,r.height,r.width);
+  },
+  table(i){
+   if(!turn)return;
+   const v=window.visualViewport;
+   return {i:{l:i.t,t:i.r,r:i.b,b:i.l},
+    width:Math.max(200,Math.min(height(),v?.height??height())-i.t-i.b),
+    height:Math.max(150,Math.min(width(),v?.width??width())-i.l-i.r)};
+  }
+ };
+ if(window.top!==window.self)return;
+ if(!mobile){
+  // Keep desktop controls upright even when a narrow window triggers phone breakpoints.
+  document.addEventListener('DOMContentLoaded',()=>{
+   for(const sheet of document.styleSheets){
+    if(sheet.href&&new URL(sheet.href).origin!==location.origin)continue;
+    for(const rule of sheet.cssRules){
+     if(!rule.media)continue;
+     const query=rule.media.mediaText;
+     if(query.includes('orientation: portrait'))rule.media.mediaText='not all';
+     else if(query.includes('orientation: landscape'))rule.media.mediaText=query.replace('(orientation: landscape)','(min-width: 0px)');
+    }
+   }
+  },{once:true});
+  return;
+ }
+ // Home already has native portrait and landscape layouts. Release a game
+ // lock on return, including when the browser restores Home from its cache.
+ if(!duel&&!location.pathname.includes('/face-off/')){
+  function release(){
+   try{screen.orientation?.unlock?.()}catch{ /* No active lock. */ }
+  }
+  release();
+  window.addEventListener('pageshow',e=>{if(e.persisted)release()});
+  return;
+ }
+ // Navigation consumes the Home gesture. Ask inside the game while a real
+ // tap is active, leaving Menu, return links and manual fullscreen alone.
+ if(duel||location.pathname.includes('/face-off/')){
+  const active=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  const manual='#fsbtn,[data-act="fullscreen"],#settings-fullscreen';
+  const play=duel?'.swap,.deal-submit,.hcard,#bell,.slot':'#ff-start-go,#ff-start .ff-skip,#game-dock button,#btn-start-fight,#btn-open-pack';
+  function firstTap(event){
+   if(!event.isTrusted||!event.target.closest)return;
+   if(event.target.closest(manual)){disarm();return}
+   if(!event.target.closest(play))return;
+   disarm();
+   // The installed window's display mode does not establish that the
+   // game document itself has entered the Fullscreen API.
+   if(active())return;
+   try{
+    if(root.requestFullscreen&&document.fullscreenEnabled!==false){
+     root.requestFullscreen({navigationUI:'hide'})?.catch(()=>{});
+    }else if(document.webkitFullscreenEnabled!==false){
+     root.webkitRequestFullscreen?.()?.catch(()=>{});
+    }
+   }catch{ /* Keep the normal viewport and rotation fallback. */ }
+  }
+  function disarm(){document.removeEventListener('click',firstTap,true)}
+  document.addEventListener('click',firstTap,true);
+  document.addEventListener('fullscreenchange',disarm,{once:true});
+  document.addEventListener('webkitfullscreenchange',disarm,{once:true});
+ }
+ const matches=matchMedia('(orientation: '+preferred+')');
+ // An installed browser can deliver the orientation event before the window
+ // dimensions change. Use the current layout box whenever we remeasure.
+ const fits=()=>duel?width()>height():height()>=width();
+ // Swap responsive breakpoints and viewport units only while CSS supplies the quarter turn.
+ // Preserve the original declarations to avoid cumulative changes on repeated rotations.
+ function swapStyles(){
+  const undo=[];
+  function rewrite(text){
+   return text.replace(/(\d)([sld]?v)(w|h)\b/gi,(_,n,v,d)=>n+v+(d==='h'?'w':'h'))
+    .replace(/safe-area-inset-(left|top|right|bottom)/g,(_,edge)=>{
+     const edges=['left','top','right','bottom'];
+     return 'safe-area-inset-'+edges[(edges.indexOf(edge)+turn+4)%4];
+    });
+  }
+  function visit(rules){
+   for(const rule of rules){
+    if(rule.media){
+     const before=rule.media.mediaText;
+     const after=before.replace(/\b(width|height|portrait|landscape)\b/g,k=>({width:'height',height:'width',portrait:'landscape',landscape:'portrait'})[k]);
+     if(before!==after){undo.push(()=>rule.media.mediaText=before);rule.media.mediaText=after}
+    }
+    if(rule.style){
+     const before=rule.style.cssText,after=rewrite(before);
+     if(before!==after){undo.push(()=>rule.style.cssText=before);rule.style.cssText=after}
+    }
+    if(rule.cssRules)visit(rule.cssRules);
+   }
+  }
+  styles=undo;
+  for(const sheet of document.styleSheets)if(sheet.ownerNode!==style&&!sheet.disabled)visit(sheet.cssRules);
+ }
+ function clear(){
+  turn=0;
+  root.removeAttribute('data-turn');
+  if(styles){for(const restore of styles)restore();styles=null}
+ }
+ function prompt(){
+  if(fits()||document.hidden||!document.body||dismissed)return;
+  if(duel){
+   const guard=document.querySelector('#rotate');
+   if(!guard||guard.querySelector('button'))return;
+   const play=document.createElement('button');
+   play.textContent='Play without rotating';
+   play.type='button';
+   play.style.cssText='min-height:44px;padding:8px 16px;background:#ffbd4a;color:#301b13;border-radius:12px;font:700 16px system-ui';
+   play.onclick=()=>{dismissed=true;root.dataset.skipTurn='';};
+   guard.append(play);
+   return;
+  }
+  if(!tip){
+   tip=document.createElement('aside');
+   tip.id='rotation-tip';tip.setAttribute('role','status');
+   tip.style.cssText='position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:2147483646;display:flex;align-items:center;gap:8px;background:#301b13;color:#ffe7bc;border:1px solid #efb754;border-radius:16px;padding:4px 6px 4px 14px;width:max-content;max-width:88vw;font:700 15px system-ui';
+   tip.textContent='Turn your device upright.';
+   const close=document.createElement('button');
+   close.textContent='×';close.type='button';close.setAttribute('aria-label','Dismiss rotation tip');
+   close.style.cssText='margin:0;width:44px;min-height:44px;color:#301b13;background:#ffbd4a;border-radius:12px';
+   close.onclick=()=>{dismissed=true;tip.remove()};
+   tip.append(close);
+  }
+  const dialog=document.querySelector('dialog[open]');
+  tip.style.position=dialog?'static':'fixed';
+  tip.style.transform=dialog?'none':'translateX(-50%)';
+  (dialog||document.body).append(tip);
+ }
+ function layout(){
+  clearTimeout(timer);
+  if(fits()){dismissed=false;delete root.dataset.skipTurn;clear();tip?.remove();return}
+  if(!document.body||document.readyState==='loading'||document.hidden)return;
+  const angle=screen.orientation?.angle??window.orientation;
+  const direction=duel||angle===270||angle===-90?1:-1;
+  if(turn===direction)return;
+  if(turn)clear();
+  try{
+   if(CSS.supports('transform','rotate(90deg)')&&CSS.supports('height','100dvh')){
+    turn=direction;
+    swapStyles();
+    root.dataset.turn=turn===1?'right':'left';
+    const r=document.body.getBoundingClientRect();
+    // Dynamic viewport height can differ from innerHeight while Chrome's
+    // bars settle. Verify the actual quarter turn against the body box.
+    if(r.width>0&&r.height>0&&Math.abs(r.width-document.body.offsetHeight)<2&&Math.abs(r.height-document.body.offsetWidth)<2){
+     tip?.remove();return;
+    }
+   }
+  }catch{ /* Restricted stylesheets or unsupported layout. */ }
+  clear();
+  timer=setTimeout(prompt,350);
+ }
+ async function request(){
+  layout();
+  if(document.hidden||!screen.orientation?.lock)return;
+  try{await screen.orientation.lock(preferred)}catch{ /* CSS handles rejected locks. */ }
+  finally{layout()}
+ }
+ // Retry once when the viewport leaves the preferred orientation. A lock
+ // requested before fullscreen can be denied or remain unsettled.
+ let aligned=fits();
+ function resize(){
+  const wasAligned=aligned;
+  aligned=fits();
+  if(wasAligned&&!aligned)request();
+  else layout();
+ }
+ const style=document.createElement('style');
+ style.textContent=`
+ html[data-turn]{overflow:hidden!important;--angle:-90deg}
+ html[data-turn=right]{--angle:90deg}
+ html[data-turn] body{position:fixed!important;inset:50% auto auto 50%!important;width:100dvh!important;height:100vw!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;transform-origin:center!important;transform:translate(-50%,-50%) rotate(var(--angle))!important;box-sizing:border-box}
+ html[data-turn=left] body{overflow-y:auto}
+ #rotate{flex-direction:column;gap:16px}
+ html[data-turn=right] #rotate,html[data-skip-turn] #rotate{display:none!important}
+ html[data-turn] #tin-opening[open]{transform:rotate(var(--angle));transform-origin:center}
+ html[data-turn] dialog[open]:not(#tin-opening){position:fixed;inset:50% auto auto 50%!important;margin:0!important;transform-origin:center!important;transform:translate(-50%,-50%) rotate(var(--angle))!important;max-height:96vw;max-width:96dvh}
+ `;
+ document.head.append(style);
+ window.addEventListener('resize',resize);
+ window.visualViewport?.addEventListener('resize',resize);
+ screen.orientation?.addEventListener?.('change',resize);
+ window.addEventListener('orientationchange',resize);
+ matches.addEventListener?.('change',resize);
+ document.addEventListener('visibilitychange',request);
+ document.addEventListener('fullscreenchange',request);
+ document.addEventListener('webkitfullscreenchange',request);
+ window.addEventListener('pageshow',e=>{if(e.persisted)request()});
+ window.addEventListener('pagehide',()=>{clearTimeout(timer);tip?.remove()});
+ document.addEventListener('DOMContentLoaded',layout,{once:true});
+ request();
+})();
+</script></head>
 <body class="min-h-screen flex flex-col">
   <dialog id="opening-film" aria-label="Game introduction">
     <video muted playsinline preload="none" data-src="../assets/85729aaa1eb9902ce186cebbeba5968be9a72a4a5a873d98139fa49016c8aaa3.mp4"></video>
@@ -5193,8 +5417,8 @@ const statistics=(()=>{
   try{
    if(!enabled()){clear();return}
    visit??=crypto.randomUUID();
-   const batch=[{event,properties:{game_version:'2.00.000',schema_version:2,mode,
-    component_version:({home:'2.00.000',duel:'0.8.7',face:'1.00.045'})[mode],
+   const batch=[{event,properties:{game_version:'2.00.001',schema_version:2,mode,
+    component_version:({home:'2.00.001',duel:'0.8.7',face:'1.00.045'})[mode],
     distinct_id:visit,$process_person_profile:false,$geoip_disable:true,...fields}}];
    fetch('https://npn-telemetry.kendallsg.workers.dev/events',{method:'POST',body:JSON.stringify(batch),credentials:'omit',redirect:'error',
     referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(1500)}).catch(()=>{});
@@ -7032,15 +7256,17 @@ function celebrateStars(ids){
       const motion=matchMedia('(prefers-reduced-motion: reduce)');
       const button = document.getElementById('btn-open-pack');
       const viewport = window.visualViewport;
-      let watchdog,frame;
+      let watchdog,frame,stall,stopDecoder;
       function fit(){
-        const r = button.getBoundingClientRect();
+        const r = window.npnView.dialogBox(button);
         Object.assign(opening.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
       }
       function finish(){
         if(playback!==cafeteriaPlayback)return;
         cafeteriaPlayback++;
         clearTimeout(watchdog);
+        clearTimeout(stall);
+        stopDecoder?.();
         cancelAnimationFrame(frame);
         window.removeEventListener('resize',fit);
         window.removeEventListener('scroll',fit,true);
@@ -7056,7 +7282,7 @@ function celebrateStars(ids){
       }
       if(motion.matches)return finish();
       function tick(){
-        if(playback!==cafeteriaPlayback)return;
+        if(playback!==cafeteriaPlayback || stopDecoder)return;
         if(film.currentTime>=endTime || film.ended)return finish();
         positionCards(film.currentTime);
         frame=requestAnimationFrame(tick);
@@ -7071,12 +7297,38 @@ function celebrateStars(ids){
       window.addEventListener('resize',fit);
       window.addEventListener('scroll',fit,true);
       viewport?.addEventListener('resize',fit);
-      film.onerror=film.onended=finish;
+      // Windows WebKit can decode the hosted video but stalls loading data URLs.
+      // Try native playback first. Keep reduced motion and the original watchdog.
+      const portable = source.startsWith('data:video/mp4;base64,') && window.playEmbeddedReveal &&
+        !window.AudioContext && !window.webkitAudioContext && !window.MediaSource;
+      function stalled() {
+        if(playback!==cafeteriaPlayback || stopDecoder)return;
+        if(!portable)return finish();
+        clearTimeout(stall);
+        film.onerror=film.onended=null;
+        film.pause();
+        cancelAnimationFrame(frame);
+        try {
+          stopDecoder=window.playEmbeddedReveal(film,source,endTime,time=>{
+            // Slow machines may need more than 8.5s in total. Only an actual
+            // decoded frame can reset the existing no-progress timeout.
+            clearTimeout(watchdog);
+            watchdog=setTimeout(finish,8500);
+            positionCards(time);
+          },finish);
+        } catch(error) {
+          console.error('Cannot open embedded lunchbox',error);
+          finish();
+        }
+      }
+      film.onerror=stalled;
+      film.onended=finish;
       watchdog=setTimeout(finish,8500);
       if(film.getAttribute('src') !== source)film.src=source;
       film.hidden=false;
       film.currentTime=0;
-      film.play().then(tick).catch(finish);
+      if(portable)stall=setTimeout(()=>{if(!film.videoWidth || !film.currentTime)stalled()},600);
+      film.play().then(tick).catch(stalled);
     }
     function renderPack(fresh=[]) {
       const cards=document.getElementById('pack-modal-cards');
@@ -10518,7 +10770,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
         const on = !!guide && !ring.hidden && !$('ff-guide').classList.contains('ff-muted');
         shield.hidden = !on;
         if (!on) return;
-        const r = ring.getBoundingClientRect();
+        const r = window.npnView.rect(ring);
         const [l, t, rr, b] = [r.left, r.top, r.right, r.bottom].map(v => Math.round(v) + 'px');
         shield.style.clipPath = `polygon(0 0, 0 100%, ${l} 100%, ${l} ${t}, ${rr} ${t}, ${rr} ${b}, ${l} ${b}, ${l} 100%, 100% 100%, 100% 0)`;
       }
@@ -10534,7 +10786,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
           (guide.context === 'result' ? !resultOpen : resultOpen);
         banner.classList.toggle('ff-muted', !!blocked);
         const el = blocked ? null : guide.target?.();
-        const rect = el?.getBoundingClientRect();
+        const rect = window.npnView.rect(el);
         if (!rect || !rect.width) {
           ring.hidden = arrow.hidden = true;
           if (blocked) return;
@@ -10545,7 +10797,7 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
         // Bring a newly targeted control on screen once, e.g. a hero below the fold.
         if (el !== lastTarget) {
           lastTarget = el;
-          if (rect.top < 0 || rect.bottom > innerHeight) { el.scrollIntoView({block: 'center'}); return placeGuide(); }
+          if (rect.top < 0 || rect.bottom > window.npnView.height) { el.scrollIntoView({block: 'center'}); return placeGuide(); }
         }
         const pad = 5, gap = 18;
         Object.assign(ring.style, {
@@ -10556,11 +10808,11 @@ function askPlayer(title,message,action,destructive=false,specialId=null){
         // Sit the banner right next to its target with an arrow pointing at it.
         const h = banner.offsetHeight, w = banner.offsetWidth;
         const cx = rect.left + rect.width / 2;
-        banner.style.left = Math.min(innerWidth - w / 2 - 6, Math.max(w / 2 + 6, cx)) + 'px';
-        const side = innerHeight - rect.bottom - pad - gap > h + 8 ? 'below'
+        banner.style.left = Math.min(window.npnView.width - w / 2 - 6, Math.max(w / 2 + 6, cx)) + 'px';
+        const side = window.npnView.height - rect.bottom - pad - gap > h + 8 ? 'below'
           : rect.top - pad - gap > h + 8 ? 'above' : null;
         if (side === 'below') Object.assign(banner.style, {bottom: 'auto', top: rect.bottom + pad + gap + 'px'});
-        else if (side === 'above') Object.assign(banner.style, {top: 'auto', bottom: innerHeight - rect.top + pad + gap + 'px'});
+        else if (side === 'above') Object.assign(banner.style, {top: 'auto', bottom: window.npnView.height - rect.top + pad + gap + 'px'});
         else Object.assign(banner.style, {top: 'auto', bottom: '12px'});
         arrow.hidden = !side;
         if (side) {
