@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+8QMzgFBCJOPvsX6l/HSeAH+KKJzbGcHTW60U8D+Ppc='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="application-name" content="No Plates Needed?!"><meta name="version" content="2.00.000"><title>Offline play · No Plates Needed?!</title>
+<style>
+@font-face{font-family:Nunito;src:url('assets/ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793.woff2');font-weight:300 1000;font-display:swap}
+@font-face{font-family:Fraunces;src:url('assets/0c1f61f79bbc1ee1676e9e84cc062066b4ec64ed48d29b9a18526da5aeab245b.woff2');font-weight:300 1000;font-display:swap}
+*{box-sizing:border-box}body{color:#fff2d9;background:radial-gradient(ellipse at 80% 0,#572e19,transparent 65%),#1c100c;margin:0;font:650 16px/1.45 Nunito,system-ui,sans-serif;color-scheme:dark}
+main{max-width:760px;margin:auto;padding:22px 20px max(24px,env(safe-area-inset-bottom))}header,footer,.line,label,summary{display:flex;align-items:center;gap:12px}header,footer,.line{justify-content:space-between}
+header img{width:96px}a,button{font:900 15px Nunito,system-ui;color:#ffe0a7;cursor:pointer;text-decoration:none}button{border:1px solid #976137;border-radius:12px;background:#2d1a12;min-height:43px;padding:8px 14px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffca65;outline-offset:3px}
+#apply{background:linear-gradient(#ffda7f,#ffae33);border:1px solid #ffe5a2;color:#35190a;box-shadow:0 3px #914413}
+button:disabled{cursor:default;opacity:.5}
+h1{font:900 clamp(34px,6vw,50px)/1.1 Fraunces,Georgia;margin:24px 0 6px}p{margin:0 0 16px;color:#ecd6c3}
+fieldset{border:0;padding:0;margin:0;min-width:0}section{border-radius:18px;background:#2a1812;border:1px solid #895532;margin-bottom:13px;overflow:hidden}
+label,summary{padding:14px 17px;cursor:pointer;border-top:1px solid #603823}section>label:first-child,section>summary:first-child{border:none}
+b{font-weight:950}small{display:block;line-height:1.35;font-size:14px;color:#ddc6b4}label span,summary span{flex:1;min-width:0}
+input{accent-color:#ffbf50;width:21px;height:21px;flex:none;margin:0}em{font:850 14px Nunito,system-ui;color:#ffd080;white-space:nowrap}
+summary:before{content:'+';font-size:22px;color:#ffc454;width:21px;text-align:center}details[open] summary:before{content:'−'}
+[hidden]{display:none!important}#status{display:block;margin:10px 0;color:#ffda93;overflow-wrap:anywhere}
+progress{width:100%;accent-color:#fdb64e}.line{flex-wrap:wrap}#size{font-weight:900;color:#ffcb6c}
+footer{flex-wrap:wrap;margin:17px 0 12px;justify-content:flex-start}#remove{color:#ffc0ae;background:transparent;border:none;padding-inline:0;margin-left:auto}
+aside{border-top:1px solid #68402a;margin-top:18px;padding-top:12px}
+@media(max-width:510px){main{padding:14px}header img{width:76px}label,summary{padding:12px 10px;gap:9px}button{font-size:14px;padding:8px 10px}em{font-size:13px}#apply{flex:1}footer{gap:8px}h1{margin-top:16px}}
+</style></head><body><main>
+<header><a href="./">‹ Back to Play</a><img src="assets/caa65b0ccefe88ea0621062a57f0c6f6905c53a8eb7bb058a76673b4bb3787db.webp" alt="No Plates Needed?!"></header>
+<h1>Offline play</h1><p>Choose what to keep on this device. You can change your selection later.</p>
+<form id="choices"><fieldset id="sets" disabled><section id="base"></section>
+<section><details><summary><span><b>Extra restaurants</b><small id="rooms-count"></small></span><em id="room-size"></em></summary><div id="restaurants"></div></details></section>
+<section id="extra"></section></fieldset></form>
+<div class="line"><span id="size"></span><button id="all" disabled>Select everything</button></div>
+<progress hidden id="progress" max="1" value="0"></progress>
+<output id="status" role="status" aria-live="polite">Checking this browser…</output>
+<footer><button id="apply" disabled>Save for offline play</button><button id="pause" hidden>Pause</button><button id="verify" hidden>Check files</button><button id="refresh">Check for updates</button><button id="remove" hidden>Remove downloads</button></footer>
+<aside><small id="installed"></small><small>Removing downloads keeps your game saves. Clearing browser site data can erase both downloads and saves. Keep this page open while saving. If files go missing, reconnect and save again.</small></aside>
+</main><script>const scope=new URL('./',self.location.href).href;
+const vault='npn.shared.prod.offline:'+scope;
+const ref=key=>scope+'.offline/'+key;
+const readMeta=async(cache,key)=>{const r=await cache.match(ref(key));return r?await r.json():null};
+const writeMeta=(cache,key,v)=>cache.put(ref(key),new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json'}}));
+const selected=plan=>Object.entries(plan.catalog.files).filter(([,f])=>plan.groups.includes(f.group));
+
+const $=id=>document.getElementById(id),mb=n=>(n/1e6).toFixed(n<1e6?2:1)+' MB';
+let cache,catalog,active,partial,busy=false,stop=false,controller,head;
+const tell=t=>$('status').textContent=t;
+const groups=()=>Array.from($('sets').querySelectorAll('input:checked'),el=>el.value);
+const total=plan=>selected(plan).reduce((s,[,f])=>s+f.bytes,0);
+function adjust(){
+ const face=$('face').checked;
+ for(const key of ['audio','video']){
+  if(!face)$(key).checked=false;
+  $(key).disabled=!face;
+ }
+ const list=groups(),rooms=list.filter(k=>k.startsWith('room/'));
+ $('rooms-count').textContent=rooms.length+' of 8 selected';
+ $('room-size').textContent=mb(total({catalog,groups:rooms}));
+ $('size').textContent=mb(total({catalog,groups:list}))+' selected';
+ $('all').textContent=list.length===Object.keys(catalog.groups).length?'Essentials only':'Select everything';
+ $('apply').textContent=partial?'Resume download':active?'Save changes':'Save for offline play';
+}
+function paint(choices){
+ for(const k of ['base','restaurants','extra'])$(k).replaceChildren();
+ for(const [key,[label,detail]] of Object.entries(catalog.groups)){
+  const row=document.createElement('label'),check=document.createElement('input'),desc=document.createElement('span'),name=document.createElement('b'),info=document.createElement('small'),size=document.createElement('em');
+  check.type='checkbox';check.id=key;check.value=key;check.disabled=key==='home';
+  check.checked=key==='home'||choices.includes(key);
+  name.textContent=label;info.textContent=detail;size.textContent=mb(total({catalog,groups:[key]}));
+  desc.append(name,info);row.append(check,desc,size);
+  (key.startsWith('room/')?$('restaurants'):['home','duel'].includes(key)?$('base'):$('extra')).append(row);
+ }
+ adjust();
+}
+$('sets').onchange=e=>{
+ if(e.target.value==='duel'&&!e.target.checked)for(const c of $('restaurants').querySelectorAll('input'))c.checked=false;
+ if(e.target.value.startsWith('room/')&&e.target.checked)$('duel').checked=true;
+ adjust();
+};
+$('all').onclick=()=>paint(groups().length===Object.keys(catalog.groups).length?['home']:Object.keys(catalog.groups));
+function lock(value){
+ busy=value;
+ for(const id of ['sets','all','apply','refresh','remove','verify'])$(id).disabled=value||(!catalog&&id!=='refresh'&&id!=='remove');
+ $('verify').hidden=!active;$('remove').hidden=!(active||partial);
+ $('pause').hidden=!value||!controller;
+ $('installed').textContent=active?'Saved here · '+mb(total(active))+' · '+active.groups.map(k=>active.catalog.groups[k][0]).join(', '):'No offline package saved.';
+}
+async function state(){
+ head=await readMeta(cache,'active');
+ active=head&&await readMeta(cache,head.id);
+ partial=await readMeta(cache,'pending');
+}
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+async function getCatalog(){
+ const r=await fetch('packs.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error('Catalogue unavailable');
+ const c=await r.json();
+ if(c.schema!==1||!c.files['index.html']||!c.files['offline.html']||!c.groups.home)throw Error('Incomplete catalogue');
+ for(const [path,f] of Object.entries(c.files)){
+  if(!/^(index\.html|offline\.html|app\.webmanifest|(duel|face-off)\/index\.html|assets\/[a-f0-9]{64}\.\w+)$/.test(path)||!Object.hasOwn(c.groups,f.group)||!/^[a-f0-9]{64}$/.test(f.hash)||!Number.isSafeInteger(f.bytes))throw Error('Invalid catalogue');
+ }
+ return c;
+}
+// An installed standalone edition keeps control while downloads are incomplete.
+let replacingStandalone=false;
+async function activateDownload(){
+ if(!replacingStandalone)return '';
+ const registration=await navigator.serviceWorker.register('./worker.js',{scope:'./',updateViaCache:'none'});
+ const next=registration.installing||registration.waiting||registration.active;
+ if(next?.scriptURL!==scope+'worker.js')throw Error('Could not install offline play');
+ if(next.state==='installing')await new Promise(resolve=>{
+  next.addEventListener('statechange',resolve,{once:true});
+ });
+ if(next.state==='redundant')throw Error('Offline installation failed');
+ return next.state==='activated'?'':'Close all game tabs and reopen to finish switching offline play.';
+}
+async function init(){
+ if(busy)return;
+ lock(true);
+ try{
+  if(!('serviceWorker' in navigator)||!AbortSignal.any||!navigator.locks||!window.isSecureContext||!window.caches)throw Error('Use a secure connection and a browser with site storage enabled.');
+  cache=await caches.open(vault);await state();
+  const registration=await navigator.serviceWorker.getRegistration(scope);
+  replacingStandalone=[navigator.serviceWorker.controller,registration?.active].some(w=>w?.scriptURL===scope+'sw.js');
+  if(!replacingStandalone&&!navigator.serviceWorker.controller){
+   await navigator.serviceWorker.register('./worker.js',{scope:'./',updateViaCache:'none'});
+   await navigator.serviceWorker.ready;
+  }else if(!replacingStandalone)navigator.serviceWorker.register('./worker.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  let online=true;
+  try{catalog=await getCatalog()}catch{online=false;catalog=partial?.catalog||active?.catalog}
+  if(!catalog)throw Error('Reconnect and check for updates to load the file list.');
+  paint(partial?.groups||active?.groups||(replacingStandalone?Object.keys(catalog.groups):['home','duel']));
+  if(replacingStandalone&&!partial){
+   tell('Your previous offline game is still installed. Save changes, then close all game tabs and reopen.');
+   return;
+  }
+  tell(partial?'Download paused. Resume to reuse verified files.':!online?'Using the saved file list. Reconnect to add or repair files.':active?(active.catalog.version!==catalog.version?'Update available. Save changes to install it.':'Saved version is current. Check files to verify storage.'):'Files will be checked before activation.');
+ }catch(e){tell(e.message+' Try again when connected.')}
+ finally{lock(false)}
+}
+async function valid(file){
+ const r=await cache.match(ref(file.hash));if(!r)return false;
+ const b=await r.arrayBuffer();
+ return b.byteLength===file.bytes&&await digest(b)===file.hash;
+}
+async function download(path,file){
+ const sites=location.hostname.endsWith('.chatgpt.site');
+ const url=sites?path.replace(/index\.html$/,'').replace(/offline\.html$/,'offline')||'./':path;
+ const res=await fetch(url,{cache:'no-store',headers:{'X-NPN-Verify':'1'},signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]),redirect:'error'});
+ if(res.status!==200)throw Error('Download unavailable');
+ let b=await res.arrayBuffer();
+ if(sites&&file.type==='text/html'&&b.byteLength!==file.bytes){
+  const html=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
+  const end=html.lastIndexOf('<'+'/body>'),start=html.lastIndexOf('<'+'script>',end);
+  const extra=html.slice(start,end);
+  if(start>=0&&extra.endsWith('<'+'/script>')&&extra.includes('window.__CF$cv$params='))
+   b=new TextEncoder().encode(html.slice(0,start)+html.slice(end));
+ }
+ if(b.byteLength!==file.bytes||await digest(b)!==file.hash)throw Error('File verification failed');
+ const type=res.headers.get('content-type')?.split(';')[0].trim();
+ // Sites sends WOFF2 as generic bytes. Normalize only a verified font.
+ const siteFont=sites&&path.endsWith('.woff2')&&file.type==='font/woff2'&&type==='application/octet-stream';
+ const pages=location.hostname==='gilbeazy.github.io';
+ const scriptAlias=(sites||pages)&&path.endsWith('.js')&&file.type==='text/javascript'&&type==='application/javascript';
+ const audioAlias=pages&&path.endsWith('.mp3')&&file.type==='audio/mpeg'&&type==='audio/mp3';
+ if(!type||!(type===file.type||siteFont||scriptAlias||audioAlias))throw Error('Incorrect file type');
+ await cache.put(ref(file.hash),new Response(b,{headers:{'Content-Type':file.type,'Content-Length':String(b.byteLength),'X-Content-Type-Options':'nosniff'}}));
+}
+async function clean(id,plan){
+ const keep=new Set([ref('active'),ref(id),...selected(plan).map(([,f])=>ref(f.hash))]);
+ for(const req of await cache.keys())if(!keep.has(req.url))await cache.delete(req);
+}
+async function update(action){
+ if(busy)return;
+ stop=false;controller=new AbortController();lock(true);
+ try{
+  await navigator.locks.request(vault,{ifAvailable:true},async token=>{
+   if(!token)throw Error('Another tab is changing downloads');
+   cache=await caches.open(vault);
+   const old=head?.id;await state();
+   if(head?.id!==old)throw Error('Saved version changed in another tab. Check for updates');
+   if(action==='remove'){
+    await caches.delete(vault);cache=await caches.open(vault);
+    partial=active=head=null;paint(['home','duel']);$('progress').hidden=true;
+    tell('Downloads removed. Your game saves are unchanged.');return;
+   }
+   const check=action==='verify',plan=check?active:{catalog,groups:groups()};
+   if(!plan)throw Error('No package to check');
+   const rows=selected(plan),bar=$('progress');bar.hidden=false;bar.max=rows.length;bar.value=0;
+   if(!check){await writeMeta(cache,'pending',plan);partial=plan}
+   let done=0,reused=0,missing=0,next=0,failure;
+   async function work(){
+    while(next<rows.length&&!stop&&!failure){
+     const [path,f]=rows[next++];
+     try{
+      if(await valid(f))reused++;
+      else if(check)missing++;
+      else await download(path,f);
+      bar.value=++done;
+      if(done%5===0||done===rows.length||done===1)tell((check?'Checking ':'Saving ')+done+' / '+rows.length+' files');
+     }catch(e){failure??=e;controller.abort()}
+    }
+   }
+   await Promise.all(Array.from({length:5},work));
+   if(stop){tell(check?'Check stopped.':'Paused. Resume to reuse verified files.');return}
+   if(failure)throw failure;
+   if(check){tell(missing?missing+(missing===1?' file':' files')+' missing or damaged. Reconnect and save changes to repair.':'All '+done+' files verified.');return}
+   // Publish one pointer only after every selected response is verified and cached.
+   const id='plan-'+crypto.randomUUID();
+   await writeMeta(cache,id,plan);
+   await writeMeta(cache,'active',{id});
+   head={id};active=plan;partial=null;
+   try{await cache.delete(ref('pending'));await clean(id,plan)}catch{tell('Saved. Close other tabs and save again to finish freeing space.');return}
+   const switching=await activateDownload();
+   tell(switching||'Ready offline · '+done+' files verified · '+reused+' reused.');
+  });
+ }catch(e){
+  tell((e.name==='QuotaExceededError'?'Storage full. Select fewer files':e.message)+'. '+(active?'Your previous selection is still active. ':'')+'Reconnect and try again.');
+ }finally{controller=null;lock(false);if(catalog)adjust()}
+}
+$('refresh').onclick=init;
+$('apply').onclick=()=>update('save');
+$('verify').onclick=()=>update('verify');
+$('pause').onclick=()=>{stop=true;controller?.abort()};
+$('remove').onclick=()=>{if(confirm('Remove all offline game files and partial downloads? Your saves will stay on this device.'))update('remove')};
+init();
+</script></body></html>
